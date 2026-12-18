@@ -1,0 +1,21 @@
+import { apiFetch } from '@/lib/api';
+import type { Project } from '@/types/project';
+
+export type CreateProjectInput = {
+  name: string;
+  description: string;
+};
+
+export function getProjects() {
+  return apiFetch<Project[]>('/projects');
+}
+
+export function createProject(data: CreateProjectInput) {
+  return apiFetch<Project>('/projects', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
+}
