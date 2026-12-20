@@ -34,6 +34,14 @@ export class ProjectsService {
     return project;
   }
 
+  update(id: string, data: Partial<Project>) {
+    const project = this.findOne(id);
+
+    Object.assign(project, data);
+
+    return project;
+  }
+
   create(data: Omit<Project, 'id'>) {
     const project: Project = {
       id: crypto.randomUUID(),
