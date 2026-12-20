@@ -42,6 +42,16 @@ export class ProjectsService {
     return project;
   }
 
+  remove(id: string) {
+    const project = this.findOne(id);
+
+    this.projects = this.projects.filter(
+      (project) => project.id !== id,
+    );
+
+    return project;
+  }
+
   create(data: Omit<Project, 'id'>) {
     const project: Project = {
       id: crypto.randomUUID(),
