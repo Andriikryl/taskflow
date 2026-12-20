@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 type Project = {
   id: string;
@@ -23,6 +23,15 @@ export class ProjectsService {
 
   findAll() {
     return this.projects;
+  }
+  findOne(id: string) {
+    const project = this.projects.find((project) => project.id === id);
+
+    if (!project) {
+      throw new NotFoundException(`Project with ID ${id} not found`);
+    }
+
+    return project;
   }
 
   create(data: Omit<Project, 'id'>) {
