@@ -3,6 +3,7 @@ import { DashboardHeader } from '@/components/layout/dashboard-header';
 import { Sidebar } from '@/components/layout/sidebar';
 import { ProjectsSection } from '@/features/projects/components/projects-section';
 import { QueryKeyLab } from '@/features/projects/components/query-key-lab';
+import { DuplicateQueryTest } from '@/features/projects/components/duplicate-query-test';
 
 export default function Home() {
   return (
@@ -37,6 +38,7 @@ export default function Home() {
 
           <ProjectsSection />
           <QueryKeyLab />
+          <DuplicateQueryTest />
         </main>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 
+
 import {
     experimentKeys,
     useProjectQueryExperiment,
@@ -12,7 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export function QueryKeyLab() {
     const queryClient = useQueryClient();
+    const queryCache = queryClient.getQueryCache();
 
+    const cachedQueries = queryCache.getAll();
     const { all, list, detail } = useProjectQueryExperiment();
 
     async function invalidateAll() {
@@ -88,6 +91,22 @@ export function QueryKeyLab() {
                     ))}
                 </div>
             </CardContent>
+            <p className="text-sm">
+                Total cached queries: {cachedQueries.length}
+            </p>
+            <div className="space-y-2">
+                {cachedQueries.map((query) => (
+                    <div key={query.queryHash} className="rounded-md border p-3">
+                        <p className="text-sm font-medium">
+                            {JSON.stringify(query.queryKey)}
+                        </p>
+
+                        <p className="text-xs text-muted-foreground">
+                            Hash: {query.queryHash}
+                        </p>
+                    </div>
+                ))}
+            </div>
         </Card>
     );
 }
