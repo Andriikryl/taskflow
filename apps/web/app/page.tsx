@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardHeader } from '@/components/layout/dashboard-header';
 import { Sidebar } from '@/components/layout/sidebar';
 import { ProjectsSection } from '@/features/projects/components/projects-section';
+import { QueryKeyLab } from '@/features/projects/components/query-key-lab';
 
 export default function Home() {
   return (
@@ -35,6 +36,7 @@ export default function Home() {
           </section>
 
           <ProjectsSection />
+          <QueryKeyLab />
         </main>
       </div>
     </div>

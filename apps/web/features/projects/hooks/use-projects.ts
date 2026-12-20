@@ -10,11 +10,11 @@ import {
   type CreateProjectInput,
 } from '../api/projects-api';
 
-export const projectsQueryKey = ['projects'];
+import { projectsKeys } from '../api/projects-keys';
 
 export function useProjects() {
   return useQuery({
-    queryKey: projectsQueryKey,
+    queryKey: projectsKeys.list(),
     queryFn: getProjects,
   });
 }
@@ -27,7 +27,7 @@ export function useCreateProject() {
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: projectsQueryKey,
+        queryKey: projectsKeys.lists(),
       });
     },
   });
