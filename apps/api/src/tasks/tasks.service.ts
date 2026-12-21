@@ -1,11 +1,15 @@
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import type { Task } from './task.types.js';
+import { ProjectsService } from '../projects/projects.service.js';
 
 @Injectable()
 export class TasksService {
   private tasks: Task[] = [];
+
+  constructor(
+    private readonly projectsService: ProjectsService,
+  ) {}
 
   findAll(projectId?: string) {
     if (projectId) {
@@ -26,6 +30,9 @@ export class TasksService {
   }
 
   create(data: Omit<Task, 'id'>) {
+    // Проверяем, существует ли проект
+    this.projectsService.findOne(data.projectId);
+
     const task: Task = {
       id: crypto.randomUUID(),
       ...data,
