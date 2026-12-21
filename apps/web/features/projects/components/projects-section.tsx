@@ -1,8 +1,16 @@
+
 'use client';
 
 import { useState, type FormEvent } from 'react';
 
-import { useProjects, useCreateProject } from '../hooks/use-projects';
+import {
+  useProjects,
+  useCreateProject,
+  useUpdateProject,
+  useDeleteProject,
+} from '../hooks/use-projects';
+
+import type { Project } from '@/types/project';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,26 +31,76 @@ import {
 
 export function ProjectsSection() {
   const [open, setOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
   const { data: projects = [], isPending, isError } = useProjects();
+
   const createProject = useCreateProject();
+  const updateProject = useUpdateProject();
+  const deleteProject = useDeleteProject();
+
+  const isSaving = createProject.isPending || updateProject.isPending;
+
+  function openCreateDialog() {
+    setEditingProject(null);
+    setName('');
+    setDescription('');
+    setOpen(true);
+  }
+
+  function openEditDialog(project: Project) {
+    setEditingProject(project);
+    setName(project.name);
+    setDescription(project.description);
+    setOpen(true);
+  }
+
+  function closeDialog() {
+    setOpen(false);
+    setEditingProject(null);
+    setName('');
+    setDescription('');
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (editingProject) {
+      updateProject.mutate(
+        {
+          id: editingProject.id,
+          data: { name, description },
+        },
+        {
+          onSuccess: closeDialog,
+        },
+      );
+
+      return;
+    }
+
     createProject.mutate(
       { name, description },
       {
-        onSuccess: () => {
-          setName('');
-          setDescription('');
-          setOpen(false);
-        },
+        onSuccess: closeDialog,
       },
     );
   }
+
+  function handleDelete(project: Project) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${project.name}"?`,
+    );
+
+    if (!confirmed) return;
+
+    deleteProject.mutate(project.id);
+  }
+
+  const mutationError = createProject.isError || updateProject.isError;
 
   return (
     <section className="space-y-4">
@@ -54,10 +112,14 @@ export function ProjectsSection() {
           </p>
         </div>
 
-        <Button onClick={() => setOpen(true)}>New project</Button>
+        <Button onClick={openCreateDialog}>New project</Button>
       </div>
 
-      {isPending && <p className="text-sm text-muted-foreground">Loading projects...</p>}
+      {isPending && (
+        <p className="text-sm text-muted-foreground">
+          Loading projects...
+        </p>
+      )}
 
       {isError && (
         <p className="text-sm text-destructive">
@@ -77,10 +139,30 @@ export function ProjectsSection() {
             <CardHeader>
               <CardTitle>{project.name}</CardTitle>
             </CardHeader>
-            <CardContent>
+
+            <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
                 {project.description}
               </p>
+
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openEditDialog(project)}
+                >
+                  Edit
+                </Button>
+
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={deleteProject.isPending}
+                  onClick={() => handleDelete(project)}
+                >
+                  Delete
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
@@ -89,9 +171,14 @@ export function ProjectsSection() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create project</DialogTitle>
+            <DialogTitle>
+              {editingProject ? 'Edit project' : 'Create project'}
+            </DialogTitle>
+
             <DialogDescription>
-              Add a new project to your workspace.
+              {editingProject
+                ? 'Update your project information.'
+                : 'Add a new project to your workspace.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -100,6 +187,7 @@ export function ProjectsSection() {
               <label htmlFor="project-name" className="text-sm font-medium">
                 Name
               </label>
+
               <Input
                 id="project-name"
                 value={name}
@@ -116,6 +204,7 @@ export function ProjectsSection() {
               >
                 Description
               </label>
+
               <Input
                 id="project-description"
                 value={description}
@@ -125,9 +214,9 @@ export function ProjectsSection() {
               />
             </div>
 
-            {createProject.isError && (
+            {mutationError && (
               <p className="text-sm text-destructive">
-                Failed to create project. Please try again.
+                Failed to save project. Please try again.
               </p>
             )}
 
@@ -135,13 +224,17 @@ export function ProjectsSection() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setOpen(false)}
+                onClick={closeDialog}
               >
                 Cancel
               </Button>
 
-              <Button type="submit" disabled={createProject.isPending}>
-                {createProject.isPending ? 'Creating...' : 'Create project'}
+              <Button type="submit" disabled={isSaving}>
+                {isSaving
+                  ? 'Saving...'
+                  : editingProject
+                    ? 'Save changes'
+                    : 'Create project'}
               </Button>
             </DialogFooter>
           </form>
