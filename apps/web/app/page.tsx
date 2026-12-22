@@ -37,8 +37,6 @@ export default function Home() {
           </section>
 
           <ProjectsSection />
-          <QueryKeyLab />
-          <DuplicateQueryTest />
         </main>
       </div>
     </div>
