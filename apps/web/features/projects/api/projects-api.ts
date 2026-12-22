@@ -43,3 +43,7 @@ export function createProject(data: CreateProjectInput) {
     body: JSON.stringify(data),
   });
 }
+
+export function getProject(id: string) {
+  return apiFetch<Project>(`/projects/${id}`);
+}
