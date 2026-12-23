@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 
 import {
   useProjects,
@@ -146,6 +147,12 @@ export function ProjectsSection() {
               </p>
 
               <div className="flex gap-2">
+                <Button variant="outline" size="sm">
+                  <Link href={`/projects/${project.id}`}>
+                    Open project
+                  </Link>
+                </Button>
+
                 <Button
                   variant="outline"
                   size="sm"
