@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/card';
 import { TaskStatusSelect } from '@/features/tasks/components/task-status-select';
 import { TaskPrioritySelect } from '@/features/tasks/components/task-priority-select';
+import { Button } from '@base-ui/react';
 
 type ProjectDetailsProps = {
     projectId: string;
@@ -42,9 +43,21 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
 
     return (
         <main className="space-y-6 p-6">
-            <div>
-                <h1 className="text-2xl font-semibold">{project.name}</h1>
-                <p className="text-muted-foreground">{project.description}</p>
+            <header>
+                <Button>
+                    <span className="mr-2">←</span>
+                    <a href="/">Go Back</a>
+                </Button>
+            </header>
+            <div className="space-y-1">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{project.name}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">{project.description}</p>
+                    </CardContent>
+                </Card>
             </div>
 
             <section className="space-y-4">

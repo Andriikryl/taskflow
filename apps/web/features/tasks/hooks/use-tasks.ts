@@ -8,5 +8,7 @@ export function useTasks(projectId: string) {
     queryKey: tasksKeys.list(projectId),
     queryFn: () => getTasks(projectId),
     enabled: Boolean(projectId),
+    staleTime: 30000,
+    gcTime: 120000,
   });
 }

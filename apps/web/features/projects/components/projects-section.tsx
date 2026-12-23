@@ -15,6 +15,9 @@ import type { Project } from '@/types/project';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+
+import { getTasks } from '@/features/tasks/api/tasks-api';
+import { tasksKeys } from '@/features/tasks/hooks/tasks-keys';
 import {
   Card,
   CardContent,
@@ -29,11 +32,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useQueryClient } from '@tanstack/react-query';
 
 export function ProjectsSection() {
   const [open, setOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
-
+  const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
@@ -101,6 +105,16 @@ export function ProjectsSection() {
     deleteProject.mutate(project.id);
   }
 
+  function prefetchProjectTasks(projectId: string) {
+    void queryClient
+      .query({
+        queryKey: tasksKeys.list(projectId),
+        queryFn: () => getTasks(projectId),
+        staleTime: 30_000,
+      })
+      .catch(() => { });
+  }
+
   const mutationError = createProject.isError || updateProject.isError;
 
   return (
@@ -148,7 +162,11 @@ export function ProjectsSection() {
 
               <div className="flex gap-2">
                 <Button variant="outline" size="sm">
-                  <Link href={`/projects/${project.id}`}>
+                  <Link
+                    href={`/projects/${project.id}`}
+                    onMouseEnter={() => prefetchProjectTasks(project.id)}
+                    onFocus={() => prefetchProjectTasks(project.id)}
+                  >
                     Open project
                   </Link>
                 </Button>
