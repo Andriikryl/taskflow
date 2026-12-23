@@ -5,6 +5,7 @@ import { useTasks } from '@/features/tasks/hooks/use-tasks';
 import { TaskCreateDialog } from '@/features/tasks/components/task-create-dialog';
 import { TaskEditDialog } from '@/features/tasks/components/task-edit-dialog';
 import { TaskDeleteButton } from '@/features/tasks/components/task-delete-button';
+import { useState } from 'react';
 
 import {
     Card,
@@ -21,6 +22,8 @@ type ProjectDetailsProps = {
 };
 
 export function ProjectDetails({ projectId }: ProjectDetailsProps) {
+    const [page, setPage] = useState(1);
+
     const {
         data: project,
         isPending: isProjectPending,
@@ -28,10 +31,14 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
     } = useProject(projectId);
 
     const {
-        data: tasks = [],
+        data: tasksData,
         isPending: isTasksPending,
         isError: isTasksError,
-    } = useTasks(projectId);
+        isPlaceholderData,
+    } = useTasks(projectId, page);
+
+    const tasks = tasksData?.data ?? [];
+    const totalPages = tasksData?.totalPages ?? 0;
 
     if (isProjectPending) {
         return <p className="p-6">Loading project...</p>;
@@ -102,6 +109,29 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                         </Card>
                     ))}
                 </div>
+                {totalPages > 1 && (
+                    <div className="flex items-center justify-center gap-4">
+                        <button
+                            disabled={page === 1 || isPlaceholderData}
+                            onClick={() => setPage((current) => current - 1)}
+                            className="rounded border px-3 py-2 disabled:opacity-50"
+                        >
+                            Previous
+                        </button>
+
+                        <span className="text-sm">
+                            Page {page} of {totalPages}
+                        </span>
+
+                        <button
+                            disabled={page === totalPages || isPlaceholderData}
+                            onClick={() => setPage((current) => current + 1)}
+                            className="rounded border px-3 py-2 disabled:opacity-50"
+                        >
+                            Next
+                        </button>
+                    </div>
+                )}
             </section>
         </main>
     );

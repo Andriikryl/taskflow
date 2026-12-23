@@ -2,24 +2,26 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { createTask } from '../api/tasks-api';
-import type { CreateTaskInput } from '../api/tasks-api';
+import type {
+  CreateTaskInput,
+  PaginatedTasks,
+} from '../api/tasks-api';
 import { tasksKeys } from './tasks-keys';
 import type { Task } from '../types/task';
 
 type CreateTaskContext = {
-  previousTasks: Task[] | undefined;
+  previousTasks: PaginatedTasks | undefined;
   optimisticTaskId: string;
 };
-
 export function useCreateTask() {
   const queryClient = useQueryClient();
 
   return useMutation<
-  Task,
-  Error,
-  CreateTaskInput,
-  CreateTaskContext
->({
+    Task,
+    Error,
+    CreateTaskInput,
+    CreateTaskContext
+  >({
     mutationFn: (data: CreateTaskInput) => createTask(data),
 
     onMutate: async (variables) => {
@@ -27,7 +29,8 @@ export function useCreateTask() {
 
       await queryClient.cancelQueries({ queryKey });
 
-      const previousTasks = queryClient.getQueryData<Task[]>(queryKey);
+      const previousTasks =
+        queryClient.getQueryData<PaginatedTasks>(queryKey);
 
       const optimisticTaskId = `temp-${crypto.randomUUID()}`;
 
@@ -40,10 +43,16 @@ export function useCreateTask() {
         priority: variables.priority,
       };
 
-      queryClient.setQueryData<Task[]>(queryKey, (oldTasks) => [
-        ...(oldTasks ?? []),
-        optimisticTask,
-      ]);
+      queryClient.setQueryData<PaginatedTasks>(queryKey, (oldData) => {
+        if (!oldData) return oldData;
+
+        return {
+          ...oldData,
+          data: [...oldData.data, optimisticTask],
+          total: oldData.total + 1,
+          totalPages: Math.ceil((oldData.total + 1) / oldData.limit),
+        };
+      });
 
       return { previousTasks, optimisticTaskId };
     },
@@ -62,14 +71,15 @@ export function useCreateTask() {
 
       const queryKey = tasksKeys.list(variables.projectId);
 
-      queryClient.setQueryData<Task[]>(queryKey, (oldTasks) => {
-        if (!oldTasks) return [createdTask];
+      queryClient.setQueryData<PaginatedTasks>(queryKey, (oldData) => {
+        if (!oldData) return oldData;
 
-        return oldTasks.map((task) =>
-          task.id === context.optimisticTaskId
-            ? createdTask
-            : task,
-        );
+        return {
+          ...oldData,
+          data: oldData.data.map((task) =>
+            task.id === context.optimisticTaskId ? createdTask : task,
+          ),
+        };
       });
     },
 

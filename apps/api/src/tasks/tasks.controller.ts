@@ -16,11 +16,19 @@ import { UpdateTaskDto } from './dto/update-task.dto.js';
 
 @Controller('tasks')
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
+  constructor(private readonly tasksService: TasksService) { }
 
   @Get()
-  findAll(@Query('projectId') projectId?: string) {
-    return this.tasksService.findAll(projectId);
+  findAll(
+    @Query('projectId') projectId?: string,
+    @Query('page') page = '1',
+    @Query('limit') limit = '5',
+  ) {
+    return this.tasksService.findAll(
+      projectId,
+      Number(page),
+      Number(limit),
+    );
   }
 
   @Get(':id')

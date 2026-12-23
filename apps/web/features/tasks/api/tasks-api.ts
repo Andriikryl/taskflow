@@ -16,8 +16,14 @@ export type UpdateTaskInput = {
   priority?: TaskPriority;
 };
 
-export function getTasks(projectId: string) {
-  return apiFetch<Task[]>(`/tasks?projectId=${projectId}`);
+export function getTasks(
+  projectId: string,
+  page = 1,
+  limit = 5,
+) {
+  return apiFetch<PaginatedTasks>(
+    `/tasks?projectId=${projectId}&page=${page}&limit=${limit}`,
+  );
 }
 
 export function createTask(data: CreateTaskInput) {
@@ -29,6 +35,14 @@ export function createTask(data: CreateTaskInput) {
     body: JSON.stringify(data),
   });
 }
+
+export type PaginatedTasks = {
+  data: Task[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
 
 export function updateTask(id: string, data: UpdateTaskInput) {
   return apiFetch<Task>(`/tasks/${id}`, {

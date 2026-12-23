@@ -11,12 +11,27 @@ export class TasksService {
         private readonly projectsService: ProjectsService,
     ) { }
 
-    findAll(projectId?: string) {
-        if (projectId) {
-            return this.tasks.filter((task) => task.projectId === projectId);
-        }
+    findAll(projectId?: string, page = 1, limit = 5) {
+        const filteredTasks = projectId
+            ? this.tasks.filter((task) => task.projectId === projectId)
+            : this.tasks;
 
-        return this.tasks;
+        const total = filteredTasks.length;
+        const totalPages = Math.ceil(total / limit);
+        const startIndex = (page - 1) * limit;
+
+        const data = filteredTasks.slice(
+            startIndex,
+            startIndex + limit,
+        );
+
+        return {
+            data,
+            total,
+            page,
+            limit,
+            totalPages,
+        };
     }
 
     findOne(id: string) {

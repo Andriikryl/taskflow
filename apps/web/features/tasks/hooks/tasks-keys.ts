@@ -3,8 +3,8 @@ export const tasksKeys = {
 
   lists: () => [...tasksKeys.all, 'list'] as const,
 
-  list: (projectId: string) =>
-    [...tasksKeys.lists(), { projectId }] as const,
+  list: (projectId: string, page = 1) =>
+    [...tasksKeys.lists(), { projectId, page }] as const,
 
   details: () => [...tasksKeys.all, 'detail'] as const,
 

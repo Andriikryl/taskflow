@@ -1,7 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { updateTask } from '../api/tasks-api';
-import type { UpdateTaskInput } from '../api/tasks-api';
+import type {
+  UpdateTaskInput,
+  PaginatedTasks,
+} from '../api/tasks-api';
 import { tasksKeys } from './tasks-keys';
 import type { Task } from '../types/task';
 
@@ -11,7 +14,7 @@ type UpdateTaskVariables = {
   data: UpdateTaskInput;
 };
 type UpdateTaskContext = {
-  previousTasks: Task[] | undefined;
+  previousTasks: PaginatedTasks | undefined;
 };
 
 export function useUpdateTask() {
@@ -30,16 +33,22 @@ export function useUpdateTask() {
       });
 
       // 2. Сохраняем предыдущий список задач
-      const previousTasks = queryClient.getQueryData<Task[]>(queryKey);
+      const previousTasks =
+        queryClient.getQueryData<PaginatedTasks>(queryKey);
 
       // 3. Оптимистично обновляем кэш
-      queryClient.setQueryData<Task[]>(queryKey, (oldTasks) =>
-        oldTasks?.map((task) =>
-          task.id === variables.id
-            ? { ...task, ...variables.data }
-            : task,
-        ),
-      );
+      queryClient.setQueryData<PaginatedTasks>(queryKey, (oldData) => {
+        if (!oldData) return oldData;
+
+        return {
+          ...oldData,
+          data: oldData.data.map((task) =>
+            task.id === variables.id
+              ? { ...task, ...variables.data }
+              : task,
+          ),
+        };
+      });
 
       // 4. Возвращаем контекст для возможного rollback
       return { previousTasks };
@@ -48,7 +57,7 @@ export function useUpdateTask() {
     onError: (_error, variables, context) => {
       if (!context) return;
 
-      queryClient.setQueryData(
+      queryClient.setQueryData<PaginatedTasks>(
         tasksKeys.list(variables.projectId),
         context.previousTasks,
       );
