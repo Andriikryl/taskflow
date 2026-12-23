@@ -12,6 +12,8 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { TaskStatusSelect } from '@/features/tasks/components/task-status-select';
+import { TaskPrioritySelect } from '@/features/tasks/components/task-priority-select';
 
 type ProjectDetailsProps = {
     projectId: string;
@@ -74,13 +76,15 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                             <CardContent className="space-y-3">
                                 <p>{task.description}</p>
 
-                                <div className="flex gap-3 text-sm">
-                                    <span>Status: {task.status}</span>
-                                    <span>Priority: {task.priority}</span>
+                                <div className="flex gap-3 items-center justify-between text-sm">
+                                    <TaskStatusSelect task={task} />
+                                    <TaskPrioritySelect task={task} />
                                 </div>
 
-                                <TaskEditDialog task={task} />
-                                <TaskDeleteButton task={task} />
+                                <div className="flex gap-2 items-center justify-between flex-wrap">
+                                    <TaskEditDialog task={task} />
+                                    <TaskDeleteButton task={task} />
+                                </div>
                             </CardContent>
                         </Card>
                     ))}
