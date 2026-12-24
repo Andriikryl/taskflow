@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ProjectsService } from './projects.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
@@ -16,8 +17,14 @@ export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) { }
 
   @Get()
-  findAll() {
-    return this.projectsService.findAll();
+  findAll(
+    @Query('page') page = '1',
+    @Query('limit') limit = '5',
+  ) {
+    return this.projectsService.findAll(
+      Number(page),
+      Number(limit),
+    );
   }
 
   @Get(':id')

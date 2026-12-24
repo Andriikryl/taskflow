@@ -21,9 +21,25 @@ export class ProjectsService {
     },
   ];
 
-  findAll() {
-    return this.projects;
+  findAll(page = 1, limit = 5) {
+    const total = this.projects.length;
+    const totalPages = Math.ceil(total / limit);
+    const startIndex = (page - 1) * limit;
+
+    const data = this.projects.slice(
+      startIndex,
+      startIndex + limit,
+    );
+
+    return {
+      data,
+      total,
+      page,
+      limit,
+      totalPages,
+    };
   }
+  
   findOne(id: string) {
     const project = this.projects.find((project) => project.id === id);
 
