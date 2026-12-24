@@ -6,6 +6,14 @@ export type UpdateProjectInput = {
   description?: string;
 };
 
+export type PaginatedProjects = {
+  data: Project[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
 export function updateProject(
   id: string,
   data: UpdateProjectInput,
@@ -30,8 +38,10 @@ export type CreateProjectInput = {
   description: string;
 };
 
-export function getProjects() {
-  return apiFetch<Project[]>('/projects');
+export function getProjects(page = 1, limit = 5) {
+  return apiFetch<PaginatedProjects>(
+    `/projects?page=${page}&limit=${limit}`,
+  );
 }
 
 export function createProject(data: CreateProjectInput) {

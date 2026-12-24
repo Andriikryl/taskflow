@@ -2,10 +2,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import Link from 'next/link';
 
 import {
-  useProjects,
+  useInfiniteProjects,
   useCreateProject,
   useUpdateProject,
   useDeleteProject,
@@ -14,25 +13,13 @@ import {
 import type { Project } from '@/types/project';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 
 import { getTasks } from '@/features/tasks/api/tasks-api';
 import { tasksKeys } from '@/features/tasks/hooks/tasks-keys';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+
 import { useQueryClient } from '@tanstack/react-query';
+import { ProjectList } from './project-list';
+import { ProjectDialog } from './project-dialog';
 
 export function ProjectsSection() {
   const [open, setOpen] = useState(false);
@@ -41,7 +28,16 @@ export function ProjectsSection() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
-  const { data: projects = [], isPending, isError } = useProjects();
+  const {
+    data,
+    isPending,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteProjects();
+
+  const projects = data?.pages.flatMap((page) => page.data) ?? [];
 
   const createProject = useCreateProject();
   const updateProject = useUpdateProject();
@@ -148,123 +144,40 @@ export function ProjectsSection() {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project) => (
-          <Card key={project.id}>
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-            </CardHeader>
+      <ProjectList
+        projects={projects}
+        onEdit={openEditDialog}
+        onDelete={handleDelete}
+        onPrefetch={prefetchProjectTasks}
+        isDeleting={deleteProject.isPending}
+      />
 
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                {project.description}
-              </p>
+      {hasNextPage && (
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            disabled={isFetchingNextPage}
+            onClick={() => fetchNextPage()}
+          >
+            {isFetchingNextPage ? 'Loading...' : 'Load more'}
+          </Button>
+        </div>
+      )}
 
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm">
-                  <Link
-                    href={`/projects/${project.id}`}
-                    onMouseEnter={() => prefetchProjectTasks(project.id)}
-                    onFocus={() => prefetchProjectTasks(project.id)}
-                  >
-                    Open project
-                  </Link>
-                </Button>
+      <ProjectDialog
+        open={open}
+        editingProject={editingProject}
+        name={name}
+        description={description}
+        isSaving={isSaving}
+        mutationError={mutationError}
+        onOpenChange={setOpen}
+        onNameChange={setName}
+        onDescriptionChange={setDescription}
+        onSubmit={handleSubmit}
+        onClose={closeDialog}
+      />
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openEditDialog(project)}
-                >
-                  Edit
-                </Button>
-
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  disabled={deleteProject.isPending}
-                  onClick={() => handleDelete(project)}
-                >
-                  Delete
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {editingProject ? 'Edit project' : 'Create project'}
-            </DialogTitle>
-
-            <DialogDescription>
-              {editingProject
-                ? 'Update your project information.'
-                : 'Add a new project to your workspace.'}
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <label htmlFor="project-name" className="text-sm font-medium">
-                Name
-              </label>
-
-              <Input
-                id="project-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="My project"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label
-                htmlFor="project-description"
-                className="text-sm font-medium"
-              >
-                Description
-              </label>
-
-              <Input
-                id="project-description"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder="Project description"
-                required
-              />
-            </div>
-
-            {mutationError && (
-              <p className="text-sm text-destructive">
-                Failed to save project. Please try again.
-              </p>
-            )}
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={closeDialog}
-              >
-                Cancel
-              </Button>
-
-              <Button type="submit" disabled={isSaving}>
-                {isSaving
-                  ? 'Saving...'
-                  : editingProject
-                    ? 'Save changes'
-                    : 'Create project'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }

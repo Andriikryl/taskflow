@@ -1,6 +1,7 @@
 import {
   useMutation,
   useQuery,
+  useInfiniteQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 
@@ -19,6 +20,24 @@ export function useProjects() {
   return useQuery({
     queryKey: projectsKeys.list(),
     queryFn: getProjects,
+  });
+}
+
+export function useInfiniteProjects() {
+  return useInfiniteQuery({
+    queryKey: projectsKeys.infiniteList(),
+
+    queryFn: ({ pageParam }) => getProjects(pageParam),
+
+    initialPageParam: 1,
+
+    getNextPageParam: (lastPage) => {
+      if (lastPage.page >= lastPage.totalPages) {
+        return undefined;
+      }
+
+      return lastPage.page + 1;
+    },
   });
 }
 

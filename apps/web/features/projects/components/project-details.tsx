@@ -5,7 +5,7 @@ import { useTasks } from '@/features/tasks/hooks/use-tasks';
 import { TaskCreateDialog } from '@/features/tasks/components/task-create-dialog';
 import { TaskEditDialog } from '@/features/tasks/components/task-edit-dialog';
 import { TaskDeleteButton } from '@/features/tasks/components/task-delete-button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
     Card,
@@ -29,7 +29,6 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
         isPending: isProjectPending,
         isError: isProjectError,
     } = useProject(projectId);
-
     const {
         data: tasksData,
         isPending: isTasksPending,
@@ -39,6 +38,18 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
 
     const tasks = tasksData?.data ?? [];
     const totalPages = tasksData?.totalPages ?? 0;
+
+    useEffect(() => {
+        if (
+            !isPlaceholderData &&
+            tasksData &&
+            page > 1 &&
+            tasksData.data.length === 0
+        ) {
+            setPage((current) => current - 1);
+        }
+    }, [isPlaceholderData, tasksData, page]);
+
 
     if (isProjectPending) {
         return <p className="p-6">Loading project...</p>;
