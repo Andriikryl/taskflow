@@ -1,87 +1,69 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import type { Task, TaskPriority, TaskStatus } from './task.types.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
+import type { Task, TaskPriority, TaskStatus } from './task.types.js';
 
 @Injectable()
 export class TasksService {
-    private tasks: Task[] = [];
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly projectsService: ProjectsService,
+  ) {}
 
-    constructor(
-        private readonly projectsService: ProjectsService,
-    ) { }
+  async findAll(
+    projectId?: string,
+    page = 1,
+    limit = 5,
+    status?: TaskStatus,
+    priority?: TaskPriority,
+  ) {
+    // Prisma пропускает условия со значением undefined
+    const where = {
+      projectId: projectId || undefined,
+      status: status || undefined,
+      priority: priority || undefined,
+    };
 
-    findAll(projectId?: string,
-        page = 1,
-        limit = 5,
-        status?: TaskStatus,
-        priority?: TaskPriority,) {
-        const filteredTasks = this.tasks.filter(
-            (task) =>
-                (!projectId || task.projectId === projectId) &&
-                (!status || task.status === status) &&
-                (!priority || task.priority === priority),
-        );
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.task.findMany({
+        where,
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.task.count({ where }),
+    ]);
 
-        const total = filteredTasks.length;
-        const totalPages = Math.ceil(total / limit);
-        const startIndex = (page - 1) * limit;
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
 
-        const data = filteredTasks.slice(
-            startIndex,
-            startIndex + limit,
-        );
+  async findOne(id: string) {
+    const task = await this.prisma.task.findUnique({ where: { id } });
 
-        return {
-            data,
-            total,
-            page,
-            limit,
-            totalPages,
-        };
+    if (!task) {
+      throw new NotFoundException(`Task with ID ${id} not found`);
     }
 
-    findOne(id: string) {
-        const task = this.tasks.find((task) => task.id === id);
+    return task;
+  }
 
-        if (!task) {
-            throw new NotFoundException(`Task with ID ${id} not found`);
-        }
+  async create(data: Omit<Task, 'id'>) {
+    // Проверяем, существует ли проект
+    await this.projectsService.findOne(data.projectId);
 
-        return task;
-    }
+    return this.prisma.task.create({ data });
+  }
 
-    create(data: Omit<Task, 'id'>) {
-        // Проверяем, существует ли проект
-        this.projectsService.findOne(data.projectId);
+  async update(id: string, data: Partial<Omit<Task, 'id' | 'projectId'>>) {
+    await this.findOne(id);
 
-        const task: Task = {
-            id: crypto.randomUUID(),
-            ...data,
-        };
+    return this.prisma.task.update({ where: { id }, data });
+  }
 
-        this.tasks.push(task);
+  async remove(id: string) {
+    await this.findOne(id);
 
-        return task;
-    }
-
-    update(id: string, data: Partial<Omit<Task, 'id' | 'projectId'>>) {
-        const task = this.findOne(id);
-
-        const definedEntries = Object.entries(data).filter(
-            ([, value]) => value !== undefined,
-        );
-
-        Object.assign(task, Object.fromEntries(definedEntries));
-
-        return task;
-    }
-
-    remove(id: string) {
-        const task = this.findOne(id);
-
-        this.tasks = this.tasks.filter((task) => task.id !== id);
-
-        return task;
-    }
+    return this.prisma.task.delete({ where: { id } });
+  }
 }

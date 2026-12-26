@@ -1,53 +1,36 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-type Project = {
-  id: string;
+import { PrismaService } from '../prisma/prisma.service.js';
+
+type ProjectData = {
   name: string;
   description: string;
 };
 
 @Injectable()
 export class ProjectsService {
-  private projects: Project[] = [
-    {
-      id: '1',
-      name: 'Personal tasks',
-      description: 'My personal project',
-    },
-    {
-      id: '2',
-      name: 'Work tasks',
-      description: 'Tasks related to work',
-    },
-  ];
+  constructor(private readonly prisma: PrismaService) {}
 
-  findAll(page = 1, limit = 5, search = '') {
-    const query = search.trim().toLowerCase();
-
-    const filteredProjects = this.projects.filter((project) =>
-      project.name.toLowerCase().includes(query),
-    );
-
-    const total = filteredProjects.length;
-    const totalPages = Math.ceil(total / limit);
-    const startIndex = (page - 1) * limit;
-
-    const data = filteredProjects.slice(
-      startIndex,
-      startIndex + limit,
-    );
-
-    return {
-      data,
-      total,
-      page,
-      limit,
-      totalPages,
+  async findAll(page = 1, limit = 5, search = '') {
+    const where = {
+      name: { contains: search.trim(), mode: 'insensitive' as const },
     };
+
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.project.findMany({
+        where,
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.project.count({ where }),
+    ]);
+
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
-  findOne(id: string) {
-    const project = this.projects.find((project) => project.id === id);
+  async findOne(id: string) {
+    const project = await this.prisma.project.findUnique({ where: { id } });
 
     if (!project) {
       throw new NotFoundException(`Project with ID ${id} not found`);
@@ -56,32 +39,19 @@ export class ProjectsService {
     return project;
   }
 
-  update(id: string, data: Partial<Project>) {
-    const project = this.findOne(id);
+  async update(id: string, data: Partial<ProjectData>) {
+    await this.findOne(id);
 
-    Object.assign(project, data);
-
-    return project;
+    return this.prisma.project.update({ where: { id }, data });
   }
 
-  remove(id: string) {
-    const project = this.findOne(id);
+  async remove(id: string) {
+    await this.findOne(id);
 
-    this.projects = this.projects.filter(
-      (project) => project.id !== id,
-    );
-
-    return project;
+    return this.prisma.project.delete({ where: { id } });
   }
 
-  create(data: Omit<Project, 'id'>) {
-    const project: Project = {
-      id: crypto.randomUUID(),
-      ...data,
-    };
-
-    this.projects.push(project);
-
-    return project;
+  create(data: ProjectData) {
+    return this.prisma.project.create({ data });
   }
 }

@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
+import 'dotenv/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -18,6 +19,7 @@ async function bootstrap() {
     credentials: true,
   });
   const port = process.env.PORT ?? 3001;
+  app.enableShutdownHooks();
   await app.listen(port);
 }
 await bootstrap();
