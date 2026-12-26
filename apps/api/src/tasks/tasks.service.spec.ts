@@ -13,7 +13,7 @@ describe('TasksService', () => {
     task: {
       findMany: vi.fn(),
       count: vi.fn(),
-      findUnique: vi.fn(),
+      findFirst: vi.fn(),
       create: vi.fn(),
     },
     $transaction: vi.fn((queries: Promise<unknown>[]) => Promise.all(queries)),
@@ -38,9 +38,14 @@ describe('TasksService', () => {
     prisma.task.findMany.mockResolvedValue([]);
     prisma.task.count.mockResolvedValue(12);
 
-    const result = await service.findAll('p1', 3, 5, 'done');
+    const result = await service.findAll('u1', 'p1', 3, 5, 'done');
 
-    const where = { projectId: 'p1', status: 'done', priority: undefined };
+    const where = {
+      project: { ownerId: 'u1' },
+      projectId: 'p1',
+      status: 'done',
+      priority: undefined,
+    };
     expect(prisma.task.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where, skip: 10, take: 5 }),
     );
@@ -48,17 +53,22 @@ describe('TasksService', () => {
     expect(result).toMatchObject({ total: 12, page: 3, totalPages: 3 });
   });
 
-  it('throws when the task does not exist', async () => {
-    prisma.task.findUnique.mockResolvedValue(null);
+  it('throws when the task is missing or foreign', async () => {
+    prisma.task.findFirst.mockResolvedValue(null);
 
-    await expect(service.findOne('missing')).rejects.toThrow(NotFoundException);
+    await expect(service.findOne('u1', 't1')).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(prisma.task.findFirst).toHaveBeenCalledWith({
+      where: { id: 't1', project: { ownerId: 'u1' } },
+    });
   });
 
   it('does not create a task for a missing project', async () => {
     projectsService.findOne.mockRejectedValue(new NotFoundException());
 
     await expect(
-      service.create({
+      service.create('u1', {
         projectId: 'missing',
         title: 'Title',
         description: 'Description',
@@ -67,6 +77,7 @@ describe('TasksService', () => {
       }),
     ).rejects.toThrow(NotFoundException);
 
+    expect(projectsService.findOne).toHaveBeenCalledWith('u1', 'missing');
     expect(prisma.task.create).not.toHaveBeenCalled();
   });
 });

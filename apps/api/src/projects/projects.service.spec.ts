@@ -12,7 +12,7 @@ describe('ProjectsService', () => {
     project: {
       findMany: vi.fn(),
       count: vi.fn(),
-      findUnique: vi.fn(),
+      findFirst: vi.fn(),
       delete: vi.fn(),
     },
     $transaction: vi.fn((queries: Promise<unknown>[]) => Promise.all(queries)),
@@ -22,7 +22,10 @@ describe('ProjectsService', () => {
     vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ProjectsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        ProjectsService,
+        { provide: PrismaService, useValue: prisma },
+      ],
     }).compile();
 
     service = module.get<ProjectsService>(ProjectsService);
@@ -32,19 +35,25 @@ describe('ProjectsService', () => {
     prisma.project.findMany.mockResolvedValue([]);
     prisma.project.count.mockResolvedValue(0);
 
-    await service.findAll(2, 5, '  Work ');
+    await service.findAll('u1', 2, 5, '  Work ');
 
-    const where = { name: { contains: 'Work', mode: 'insensitive' } };
+    const where = {
+      ownerId: 'u1',
+      name: { contains: 'Work', mode: 'insensitive' },
+    };
     expect(prisma.project.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where, skip: 5, take: 5 }),
     );
     expect(prisma.project.count).toHaveBeenCalledWith({ where });
   });
 
-  it('does not delete a missing project', async () => {
-    prisma.project.findUnique.mockResolvedValue(null);
+  it('does not delete a missing or foreign project', async () => {
+    prisma.project.findFirst.mockResolvedValue(null);
 
-    await expect(service.remove('missing')).rejects.toThrow(NotFoundException);
+    await expect(service.remove('u1', 'p1')).rejects.toThrow(NotFoundException);
+    expect(prisma.project.findFirst).toHaveBeenCalledWith({
+      where: { id: 'p1', ownerId: 'u1' },
+    });
     expect(prisma.project.delete).not.toHaveBeenCalled();
   });
 });
