@@ -7,6 +7,7 @@ import { TaskEditDialog } from '@/features/tasks/components/task-edit-dialog';
 import { TaskDeleteButton } from '@/features/tasks/components/task-delete-button';
 import { useEffect, useState } from 'react';
 import { TaskFiltersBar } from '@/features/tasks/components/task-filters';
+import { TaskDetailsDialog } from '@/features/tasks/components/task-details-dialog';
 import type { TaskFilters } from '@/features/tasks/api/tasks-api';
 
 import {
@@ -145,6 +146,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                                 </div>
 
                                 <div className="flex gap-2 items-center justify-between flex-wrap">
+                                    <TaskDetailsDialog taskId={task.id} />
                                     <TaskEditDialog task={task} />
                                     <TaskDeleteButton task={task} />
                                 </div>

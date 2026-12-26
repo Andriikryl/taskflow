@@ -19,9 +19,6 @@ import type { Project } from '@/types/project';
 
 import { Button } from '@/components/ui/button';
 
-import { getTasks } from '@/features/tasks/api/tasks-api';
-import { tasksKeys } from '@/features/tasks/hooks/tasks-keys';
-
 import { useQueryClient } from '@tanstack/react-query';
 import { ProjectList } from './project-list';
 import { ProjectDialog } from './project-dialog';
@@ -160,12 +157,6 @@ export function ProjectsSection() {
       {isError && (
         <p className="text-sm text-destructive">
           Failed to load projects.
-        </p>
-      )}
-
-      {!isPending && !isError && projects.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          No projects yet. Create your first project.
         </p>
       )}
 

@@ -72,3 +72,7 @@ export function deleteTask(id: string) {
     method: 'DELETE',
   });
 }
+
+export function getTask(id: string, signal?: AbortSignal) {
+  return apiFetch<Task>(`/tasks/${id}`, { signal });
+}
