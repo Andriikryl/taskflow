@@ -20,10 +20,12 @@ export class ProjectsController {
   findAll(
     @Query('page') page = '1',
     @Query('limit') limit = '5',
+    @Query('search') search = '',
   ) {
     return this.projectsService.findAll(
       Number(page),
       Number(limit),
+      search,
     );
   }
 

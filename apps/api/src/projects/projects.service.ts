@@ -21,12 +21,18 @@ export class ProjectsService {
     },
   ];
 
-  findAll(page = 1, limit = 5) {
-    const total = this.projects.length;
+  findAll(page = 1, limit = 5, search = '') {
+    const query = search.trim().toLowerCase();
+
+    const filteredProjects = this.projects.filter((project) =>
+      project.name.toLowerCase().includes(query),
+    );
+
+    const total = filteredProjects.length;
     const totalPages = Math.ceil(total / limit);
     const startIndex = (page - 1) * limit;
 
-    const data = this.projects.slice(
+    const data = filteredProjects.slice(
       startIndex,
       startIndex + limit,
     );
@@ -39,7 +45,7 @@ export class ProjectsService {
       totalPages,
     };
   }
-  
+
   findOne(id: string) {
     const project = this.projects.find((project) => project.id === id);
 
