@@ -6,7 +6,8 @@ export const projectsKeys = {
   list: (filters?: { status?: string }) =>
     [...projectsKeys.lists(), filters] as const,
 
-  infiniteList: () => [...projectsKeys.lists(), 'infinite'] as const,
+  infiniteList: (search = '') =>
+    [...projectsKeys.lists(), 'infinite', { search }] as const,
 
   details: () => [...projectsKeys.all, 'detail'] as const,
 

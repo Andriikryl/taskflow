@@ -3,6 +3,7 @@ import {
   useQuery,
   useInfiniteQuery,
   useQueryClient,
+  keepPreviousData,
 } from '@tanstack/react-query';
 
 import {
@@ -23,11 +24,14 @@ export function useProjects() {
   });
 }
 
-export function useInfiniteProjects() {
+export function useInfiniteProjects(search = '') {
   return useInfiniteQuery({
-    queryKey: projectsKeys.infiniteList(),
+    queryKey: projectsKeys.infiniteList(search),
 
-    queryFn: ({ pageParam }) => getProjects(pageParam),
+    queryFn: ({ pageParam, signal }) =>
+      getProjects(pageParam, { search, signal }),
+
+    placeholderData: keepPreviousData,
 
     initialPageParam: 1,
 

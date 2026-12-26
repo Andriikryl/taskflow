@@ -10,6 +10,9 @@ import {
   useDeleteProject,
 } from '../hooks/use-projects';
 
+import { Input } from '@/components/ui/input';
+import { useDebounce } from '@/hooks/use-debounce';
+
 import { useInView } from 'react-intersection-observer';
 
 import type { Project } from '@/types/project';
@@ -31,6 +34,9 @@ export function ProjectsSection() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search.trim());
+
   const { ref, inView } = useInView({
     rootMargin: '200px',
   });
@@ -39,10 +45,11 @@ export function ProjectsSection() {
     data,
     isPending,
     isError,
+    isPlaceholderData,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useInfiniteProjects();
+  } = useInfiniteProjects(debouncedSearch);
 
   const projects = data?.pages.flatMap((page) => page.data) ?? [];
 
@@ -74,10 +81,10 @@ export function ProjectsSection() {
   }
 
   useEffect(() => {
-    if (inView && hasNextPage && !isFetchingNextPage) {
+    if (inView && hasNextPage && !isFetchingNextPage && !isPlaceholderData) {
       fetchNextPage();
     }
-  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [inView, hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,6 +141,16 @@ export function ProjectsSection() {
         <Button onClick={openCreateDialog}>New project</Button>
       </div>
 
+      <Input
+        type="search"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search projects..."
+        aria-label="Search projects"
+        className="max-w-sm"
+      />
+
+
       {isPending && (
         <p className="text-sm text-muted-foreground">
           Loading projects...
@@ -159,18 +176,12 @@ export function ProjectsSection() {
         onPrefetch={prefetchProjectTasks}
         isDeleting={deleteProject.isPending}
       />
-
-      {hasNextPage && (
-        <div
-          ref={ref}
-          className="flex justify-center py-4"
-        >
-          {isFetchingNextPage && (
-            <p className="text-sm text-muted-foreground">
-              Loading more projects...
-            </p>
-          )}
-        </div>
+      {!isPending && !isError && projects.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          {debouncedSearch
+            ? 'No projects match your search.'
+            : 'No projects yet. Create your first project.'}
+        </p>
       )}
 
       <ProjectDialog

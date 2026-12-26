@@ -38,10 +38,24 @@ export type CreateProjectInput = {
   description: string;
 };
 
-export function getProjects(page = 1, limit = 5) {
-  return apiFetch<PaginatedProjects>(
-    `/projects?page=${page}&limit=${limit}`,
-  );
+type GetProjectsOptions = {
+  search?: string;
+  limit?: number;
+  signal?: AbortSignal;
+};
+
+export function getProjects(
+  page = 1,
+  { search = '', limit = 5, signal }: GetProjectsOptions = {},
+) {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  if (search) params.set('search', search);
+
+  return apiFetch<PaginatedProjects>(`/projects?${params}`, { signal });
 }
 
 export function createProject(data: CreateProjectInput) {
