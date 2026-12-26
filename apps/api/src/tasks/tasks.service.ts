@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import type { Task } from './task.types.js';
+import type { Task, TaskPriority, TaskStatus } from './task.types.js';
 import { ProjectsService } from '../projects/projects.service.js';
 
 @Injectable()
@@ -11,10 +11,17 @@ export class TasksService {
         private readonly projectsService: ProjectsService,
     ) { }
 
-    findAll(projectId?: string, page = 1, limit = 5) {
-        const filteredTasks = projectId
-            ? this.tasks.filter((task) => task.projectId === projectId)
-            : this.tasks;
+    findAll(projectId?: string,
+        page = 1,
+        limit = 5,
+        status?: TaskStatus,
+        priority?: TaskPriority,) {
+        const filteredTasks = this.tasks.filter(
+            (task) =>
+                (!projectId || task.projectId === projectId) &&
+                (!status || task.status === status) &&
+                (!priority || task.priority === priority),
+        );
 
         const total = filteredTasks.length;
         const totalPages = Math.ceil(total / limit);

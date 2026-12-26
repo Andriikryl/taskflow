@@ -22,6 +22,7 @@ import { tasksKeys } from '@/features/tasks/hooks/tasks-keys';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProjectList } from './project-list';
 import { ProjectDialog } from './project-dialog';
+import { tasksQueryOptions } from '@/features/tasks/hooks/tasks-query-options';
 
 export function ProjectsSection() {
   const [open, setOpen] = useState(false);
@@ -112,14 +113,9 @@ export function ProjectsSection() {
 
     deleteProject.mutate(project.id);
   }
-
   function prefetchProjectTasks(projectId: string) {
     void queryClient
-      .query({
-        queryKey: tasksKeys.list(projectId),
-        queryFn: () => getTasks(projectId),
-        staleTime: 30_000,
-      })
+      .query(tasksQueryOptions(projectId))
       .catch(() => { });
   }
 

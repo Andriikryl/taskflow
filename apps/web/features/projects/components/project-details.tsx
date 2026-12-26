@@ -6,6 +6,8 @@ import { TaskCreateDialog } from '@/features/tasks/components/task-create-dialog
 import { TaskEditDialog } from '@/features/tasks/components/task-edit-dialog';
 import { TaskDeleteButton } from '@/features/tasks/components/task-delete-button';
 import { useEffect, useState } from 'react';
+import { TaskFiltersBar } from '@/features/tasks/components/task-filters';
+import type { TaskFilters } from '@/features/tasks/api/tasks-api';
 
 import {
     Card,
@@ -23,6 +25,12 @@ type ProjectDetailsProps = {
 
 export function ProjectDetails({ projectId }: ProjectDetailsProps) {
     const [page, setPage] = useState(1);
+    const [filters, setFilters] = useState<TaskFilters>({});
+
+    function handleFiltersChange(next: TaskFilters) {
+        setFilters(next);
+        setPage(1);
+    }
 
     const {
         data: project,
@@ -38,7 +46,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
         isStale: isTasksStale,
         dataUpdatedAt: tasksUpdatedAt,
         refetch: refetchTasks,
-    } = useTasks(projectId, page);
+    } = useTasks(projectId, page, filters);
 
     const tasks = tasksData?.data ?? [];
     const totalPages = tasksData?.totalPages ?? 0;
@@ -88,6 +96,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
 
                     <TaskCreateDialog projectId={projectId} />
                 </div>
+                <TaskFiltersBar filters={filters} onChange={handleFiltersChange} />
 
                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
                     <button

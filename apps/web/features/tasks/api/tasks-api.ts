@@ -16,14 +16,27 @@ export type UpdateTaskInput = {
   priority?: TaskPriority;
 };
 
+export type TaskFilters = {
+  status?: TaskStatus;
+  priority?: TaskPriority;
+};
+
 export function getTasks(
   projectId: string,
   page = 1,
+  filters: TaskFilters = {},
   limit = 5,
 ) {
-  return apiFetch<PaginatedTasks>(
-    `/tasks?projectId=${projectId}&page=${page}&limit=${limit}`,
-  );
+  const params = new URLSearchParams({
+    projectId,
+    page: String(page),
+    limit: String(limit),
+  });
+
+  if (filters.status) params.set('status', filters.status);
+  if (filters.priority) params.set('priority', filters.priority);
+
+  return apiFetch<PaginatedTasks>(`/tasks?${params}`);
 }
 
 export function createTask(data: CreateTaskInput) {

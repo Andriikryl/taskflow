@@ -12,6 +12,7 @@ import {
 
 import { TasksService } from './tasks.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
+import type { TaskPriority, TaskStatus } from './task.types.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 
 @Controller('tasks')
@@ -23,11 +24,15 @@ export class TasksController {
     @Query('projectId') projectId?: string,
     @Query('page') page = '1',
     @Query('limit') limit = '5',
+    @Query('status') status?: TaskStatus,
+    @Query('priority') priority?: TaskPriority,
   ) {
     return this.tasksService.findAll(
       projectId,
       Number(page),
       Number(limit),
+      status,
+      priority,
     );
   }
 

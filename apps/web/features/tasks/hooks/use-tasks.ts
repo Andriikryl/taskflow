@@ -1,18 +1,16 @@
-import {
-  useQuery,
-  keepPreviousData,
-} from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 
-import { getTasks } from '../api/tasks-api';
-import { tasksKeys } from './tasks-keys';
+import type { TaskFilters } from '../api/tasks-api';
+import { tasksQueryOptions } from './tasks-query-options';
 
-export function useTasks(projectId: string, page: number) {
+export function useTasks(
+  projectId: string,
+  page: number,
+  filters: TaskFilters = {},
+) {
   return useQuery({
-    queryKey: tasksKeys.list(projectId, page),
-    queryFn: () => getTasks(projectId, page),
+    ...tasksQueryOptions(projectId, page, filters),
     enabled: Boolean(projectId),
-    staleTime: 30000,
-    gcTime: 120000,
     placeholderData: keepPreviousData,
   });
 }
