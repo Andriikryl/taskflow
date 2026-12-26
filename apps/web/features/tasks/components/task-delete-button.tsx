@@ -32,10 +32,8 @@ export function TaskDeleteButton({ task }: TaskDeleteButtonProps) {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger>
-        <Button variant="destructive" size="sm">
-          Delete
-        </Button>
+      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
+        Delete
       </AlertDialogTrigger>
 
       <AlertDialogContent>

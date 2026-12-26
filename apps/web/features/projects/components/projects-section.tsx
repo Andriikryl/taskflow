@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import {
   useInfiniteProjects,
@@ -9,6 +9,8 @@ import {
   useUpdateProject,
   useDeleteProject,
 } from '../hooks/use-projects';
+
+import { useInView } from 'react-intersection-observer';
 
 import type { Project } from '@/types/project';
 
@@ -27,6 +29,10 @@ export function ProjectsSection() {
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+
+  const { ref, inView } = useInView({
+    rootMargin: '200px',
+  });
 
   const {
     data,
@@ -65,6 +71,12 @@ export function ProjectsSection() {
     setName('');
     setDescription('');
   }
+
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -153,14 +165,15 @@ export function ProjectsSection() {
       />
 
       {hasNextPage && (
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            disabled={isFetchingNextPage}
-            onClick={() => fetchNextPage()}
-          >
-            {isFetchingNextPage ? 'Loading...' : 'Load more'}
-          </Button>
+        <div
+          ref={ref}
+          className="flex justify-center py-4"
+        >
+          {isFetchingNextPage && (
+            <p className="text-sm text-muted-foreground">
+              Loading more projects...
+            </p>
+          )}
         </div>
       )}
 

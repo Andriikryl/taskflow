@@ -44,10 +44,8 @@ export function TaskEditDialog({ task }: TaskEditDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <Button variant="outline" size="sm">
-          Edit
-        </Button>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+        Edit
       </DialogTrigger>
 
       <DialogContent>

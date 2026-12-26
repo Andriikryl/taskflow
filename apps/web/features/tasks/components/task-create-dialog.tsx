@@ -55,9 +55,7 @@ export function TaskCreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <Button>New task</Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button />}>New task</DialogTrigger>
 
       <DialogContent>
         <DialogHeader>

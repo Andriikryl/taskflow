@@ -19,7 +19,7 @@ import { projectsKeys } from '../api/projects-keys';
 export function useProjects() {
   return useQuery({
     queryKey: projectsKeys.list(),
-    queryFn: getProjects,
+    queryFn: () => getProjects(),
   });
 }
 

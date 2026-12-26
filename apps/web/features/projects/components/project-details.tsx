@@ -34,6 +34,10 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
         isPending: isTasksPending,
         isError: isTasksError,
         isPlaceholderData,
+        isFetching: isTasksFetching,
+        isStale: isTasksStale,
+        dataUpdatedAt: tasksUpdatedAt,
+        refetch: refetchTasks,
     } = useTasks(projectId, page);
 
     const tasks = tasksData?.data ?? [];
@@ -83,6 +87,25 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                     <h2 className="text-lg font-semibold">Tasks</h2>
 
                     <TaskCreateDialog projectId={projectId} />
+                </div>
+
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                    <button
+                        type="button"
+                        disabled={isTasksFetching}
+                        onClick={() => refetchTasks()}
+                        className="rounded border px-3 py-1 disabled:opacity-50"
+                    >
+                        {isTasksFetching ? 'Refreshing...' : 'Refresh'}
+                    </button>
+
+                    {tasksUpdatedAt > 0 && (
+                        <span>
+                            Updated at {new Date(tasksUpdatedAt).toLocaleTimeString()}
+                            {' · '}
+                            {isTasksStale ? 'stale' : 'fresh'}
+                        </span>
+                    )}
                 </div>
 
                 {isTasksPending && <p>Loading tasks...</p>}
