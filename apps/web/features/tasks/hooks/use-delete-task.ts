@@ -1,16 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { deleteTask } from '../api/tasks-api';
-import { tasksKeys } from './tasks-keys';
 import type { PaginatedTasks } from '../api/tasks-api';
-import type { Task } from '../types/task';
+import { tasksKeys } from './tasks-keys';
+
 type DeleteTaskVariables = {
   id: string;
   projectId: string;
-};
-
-type DeleteTaskContext = {
-  previousTasks: PaginatedTasks | undefined;
 };
 
 export function useDeleteTask() {
@@ -20,52 +16,53 @@ export function useDeleteTask() {
     mutationFn: ({ id }: DeleteTaskVariables) => deleteTask(id),
 
     onMutate: async (variables) => {
-      const queryKey = tasksKeys.list(variables.projectId);
+      const queryKey = tasksKeys.projectLists(variables.projectId);
 
       // 1. Отменяем выполняющиеся GET-запросы
       await queryClient.cancelQueries({ queryKey });
 
-      // 2. Сохраняем предыдущий объект пагинации
-      const previousTasks =
-        queryClient.getQueryData<PaginatedTasks>(queryKey);
+      // 2. Снимок всех списков проекта для отката
+      const previousLists = queryClient.getQueriesData<PaginatedTasks>({
+        queryKey,
+      });
 
-      // 3. Оптимистично удаляем задачу
-      queryClient.setQueryData<PaginatedTasks>(queryKey, (oldData) => {
-        if (!oldData) return oldData;
+      // 3. Убираем задачу из списков, где она есть
+      queryClient.setQueriesData<PaginatedTasks>({ queryKey }, (list) => {
+        if (!list) return list;
 
-        const newTotal = Math.max(0, oldData.total - 1);
+        const data = list.data.filter((task) => task.id !== variables.id);
+
+        if (data.length === list.data.length) return list;
+
+        const total = list.total - 1;
 
         return {
-          ...oldData,
-          data: oldData.data.filter((task) => task.id !== variables.id),
-          total: newTotal,
-          totalPages: Math.ceil(newTotal / oldData.limit),
+          ...list,
+          data,
+          total,
+          totalPages: Math.ceil(total / list.limit),
         };
       });
 
-      // 4. Возвращаем данные для rollback
-      return { previousTasks };
+      return { previousLists };
     },
 
-    onError: (_error, variables, context) => {
-      if (!context) return;
-
-      queryClient.setQueryData<PaginatedTasks>(
-        tasksKeys.list(variables.projectId),
-        context.previousTasks,
-      );
-    },
-
-    onSettled: (_, __, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: [...tasksKeys.lists(), { projectId: variables.projectId }],
+    onError: (_error, _variables, context) => {
+      context?.previousLists.forEach(([key, list]) => {
+        queryClient.setQueryData(key, list);
       });
     },
-    onSuccess: (_, variables) => {
+
+    onSuccess: (_data, variables) => {
       queryClient.removeQueries({
         queryKey: tasksKeys.detail(variables.id),
       });
     },
-  });
 
+    onSettled: (_data, _error, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: tasksKeys.projectLists(variables.projectId),
+      });
+    },
+  });
 }

@@ -4,6 +4,7 @@ import { updateTask } from '../api/tasks-api';
 import type {
   UpdateTaskInput,
   PaginatedTasks,
+  TaskFilters,
 } from '../api/tasks-api';
 import { tasksKeys } from './tasks-keys';
 import type { Task } from '../types/task';
@@ -13,59 +14,64 @@ type UpdateTaskVariables = {
   projectId: string;
   data: UpdateTaskInput;
 };
-type UpdateTaskContext = {
-  previousTasks: PaginatedTasks | undefined;
-};
+
+function matchesFilters(task: Task, filters: TaskFilters) {
+  return (
+    (!filters.status || task.status === filters.status) &&
+    (!filters.priority || task.priority === filters.priority)
+  );
+}
 
 export function useUpdateTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: UpdateTaskVariables) =>
-      updateTask(id, data),
+    mutationFn: ({ id, data }: UpdateTaskVariables) => updateTask(id, data),
 
     onMutate: async (variables) => {
-      const queryKey = tasksKeys.list(variables.projectId);
+      const queryKey = tasksKeys.projectLists(variables.projectId);
 
-      // 1. Отменяем выполняющиеся GET-запросы
-      await queryClient.cancelQueries({
+      await queryClient.cancelQueries({ queryKey });
+
+      // Снимок всех списков: массив пар [ключ, данные]
+      const previousLists = queryClient.getQueriesData<PaginatedTasks>({
         queryKey,
       });
 
-      // 2. Сохраняем предыдущий список задач
-      const previousTasks =
-        queryClient.getQueryData<PaginatedTasks>(queryKey);
+      for (const [key, list] of previousLists) {
+        if (!list) continue;
 
-      // 3. Оптимистично обновляем кэш
-      queryClient.setQueryData<PaginatedTasks>(queryKey, (oldData) => {
-        if (!oldData) return oldData;
+        // Фильтры этого списка лежат в его ключе
+        const filters = key[2] as TaskFilters;
 
-        return {
-          ...oldData,
-          data: oldData.data.map((task) =>
-            task.id === variables.id
-              ? { ...task, ...variables.data }
-              : task,
-          ),
-        };
+        const data = list.data
+          .map((task) =>
+            task.id === variables.id ? { ...task, ...variables.data } : task,
+          )
+          .filter((task) => matchesFilters(task, filters));
+
+        const total = list.total - (list.data.length - data.length);
+
+        queryClient.setQueryData<PaginatedTasks>(key, {
+          ...list,
+          data,
+          total,
+          totalPages: Math.ceil(total / list.limit),
+        });
+      }
+
+      return { previousLists };
+    },
+
+    onError: (_error, _variables, context) => {
+      context?.previousLists.forEach(([key, list]) => {
+        queryClient.setQueryData(key, list);
       });
-
-      // 4. Возвращаем контекст для возможного rollback
-      return { previousTasks };
     },
 
-    onError: (_error, variables, context) => {
-      if (!context) return;
-
-      queryClient.setQueryData<PaginatedTasks>(
-        tasksKeys.list(variables.projectId),
-        context.previousTasks,
-      );
-    },
-
-    onSettled: (_, __, variables) => {
+    onSettled: (_data, _error, variables) => {
       queryClient.invalidateQueries({
-        queryKey: tasksKeys.list(variables.projectId),
+        queryKey: tasksKeys.projectLists(variables.projectId),
       });
 
       queryClient.invalidateQueries({

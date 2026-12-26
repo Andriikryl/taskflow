@@ -7,6 +7,9 @@ export const tasksKeys = {
   list: (projectId: string, page = 1, filters: TaskFilters = {}) =>
     [...tasksKeys.lists(), { projectId, page, ...filters }] as const,
 
+  projectLists: (projectId: string) =>
+  [...tasksKeys.lists(), { projectId }] as const,
+
   details: () => [...tasksKeys.all, 'detail'] as const,
 
   detail: (id: string) =>
