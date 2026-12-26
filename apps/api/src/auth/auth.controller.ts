@@ -1,6 +1,24 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { AuthGuard, type AuthRequest } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import {
+  cookieOptions,
+  readSessionToken,
+  SESSION_COOKIE,
+  SESSION_TTL_MS,
+} from './session.js';
 
 @Controller('auth')
 export class AuthController {
@@ -9,5 +27,42 @@ export class AuthController {
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
+  }
+
+  @Post('login')
+  @HttpCode(200)
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const { token, user } = await this.authService.login(dto);
+
+    response.cookie(SESSION_COOKIE, token, {
+      ...cookieOptions,
+      maxAge: SESSION_TTL_MS,
+    });
+
+    return user;
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const token = readSessionToken(request);
+
+    if (token) {
+      await this.authService.logout(token);
+    }
+
+    response.clearCookie(SESSION_COOKIE, cookieOptions);
+  }
+
+  @Get('me')
+  @UseGuards(AuthGuard)
+  me(@Req() request: AuthRequest) {
+    return request.user;
   }
 }
