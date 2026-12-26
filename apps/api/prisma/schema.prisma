@@ -21,12 +21,24 @@ enum TaskPriority {
   high
 }
 
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  projects     Project[]
+}
+
 model Project {
   id          String @id @default(uuid())
   name        String
   description String
   createdAt DateTime @default(now())
   tasks       Task[]
+  ownerId     String?
+  owner       User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
 }
 
 model Task {
