@@ -1,11 +1,11 @@
 import { cookies } from 'next/headers';
 import { ApiError } from './api';
-import { apiUrl, withServiceKey } from './api-server-config';
+import { apiUrl, withServiceToken } from './api-server-config';
 
 export async function serverFetch<T>(endpoint: string): Promise<T> {
   const session = (await cookies()).get('session')?.value;
 
-  const headers = withServiceKey(new Headers());
+  const headers = withServiceToken(new Headers());
   if (session) {
     headers.set('cookie', `session=${session}`);
   }

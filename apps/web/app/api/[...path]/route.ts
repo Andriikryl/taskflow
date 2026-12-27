@@ -1,10 +1,10 @@
 import type { NextRequest } from 'next/server';
-import { apiUrl, withServiceKey } from '@/lib/api-server-config';
+import { apiUrl, withServiceToken } from '@/lib/api-server-config';
 
 async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  const headers = withServiceKey(new Headers(request.headers));
+  const headers = withServiceToken(new Headers(request.headers));
   // эти заголовки описывают соединение браузер → web
   headers.delete('host');
   headers.delete('connection');
