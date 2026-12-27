@@ -3,8 +3,11 @@ import { AppModule } from './app.module.js';
 import { StandardSchemaValidationPipe, ValidationPipe } from '@nestjs/common';
 
 import 'dotenv/config';
+import { assertEnv } from './env.js';
 
 async function bootstrap() {
+  assertEnv();
+
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
