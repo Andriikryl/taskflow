@@ -6,7 +6,7 @@ import type {
   CreateTaskInput,
   PaginatedTasks,
 } from '../api/tasks-api';
-import { tasksKeys } from './tasks-keys';
+import { tasksKeys, tasksMutationKeys } from './tasks-keys';
 import type { Task } from '../types/task';
 
 type CreateTaskContext = {
@@ -22,6 +22,7 @@ export function useCreateTask() {
     CreateTaskInput,
     CreateTaskContext
   >({
+    mutationKey: tasksMutationKeys.create,
     mutationFn: (data: CreateTaskInput) => createTask(data),
 
     onMutate: async (variables) => {

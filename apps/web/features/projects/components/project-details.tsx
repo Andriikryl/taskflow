@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { TaskFiltersBar } from '@/features/tasks/components/task-filters';
 import { TaskDetailsDialog } from '@/features/tasks/components/task-details-dialog';
 import type { TaskFilters } from '@/features/tasks/api/tasks-api';
+import { TaskSavingBadge } from '@/features/tasks/components/task-saving-badge';
 
 import {
     Card,
@@ -134,6 +135,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                     {tasks.map((task) => (
                         <Card key={task.id}>
                             <CardHeader>
+                                <TaskSavingBadge taskId={task.id} />
                                 <CardTitle>{task.title}</CardTitle>
                             </CardHeader>
 

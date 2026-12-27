@@ -8,10 +8,17 @@ export const tasksKeys = {
     [...tasksKeys.lists(), { projectId, page, ...filters }] as const,
 
   projectLists: (projectId: string) =>
-  [...tasksKeys.lists(), { projectId }] as const,
+    [...tasksKeys.lists(), { projectId }] as const,
 
   details: () => [...tasksKeys.all, 'detail'] as const,
 
   detail: (id: string) =>
     [...tasksKeys.details(), id] as const,
+};
+
+export const tasksMutationKeys = {
+  all: ['tasks'] as const,
+  create: ['tasks', 'create'] as const,
+  update: ['tasks', 'update'] as const,
+  delete: ['tasks', 'delete'] as const,
 };

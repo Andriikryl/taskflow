@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { deleteTask } from '../api/tasks-api';
 import type { PaginatedTasks } from '../api/tasks-api';
-import { tasksKeys } from './tasks-keys';
+import { tasksKeys, tasksMutationKeys } from './tasks-keys';
 
 type DeleteTaskVariables = {
   id: string;
@@ -13,6 +13,7 @@ export function useDeleteTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: tasksMutationKeys.delete,
     mutationFn: ({ id }: DeleteTaskVariables) => deleteTask(id),
 
     onMutate: async (variables) => {

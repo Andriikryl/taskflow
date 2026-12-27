@@ -6,7 +6,7 @@ import type {
   PaginatedTasks,
   TaskFilters,
 } from '../api/tasks-api';
-import { tasksKeys } from './tasks-keys';
+import { tasksKeys, tasksMutationKeys } from './tasks-keys';
 import type { Task } from '../types/task';
 
 type UpdateTaskVariables = {
@@ -26,6 +26,7 @@ export function useUpdateTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: tasksMutationKeys.update,
     mutationFn: ({ id, data }: UpdateTaskVariables) => updateTask(id, data),
 
     onMutate: async (variables) => {
