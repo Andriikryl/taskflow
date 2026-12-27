@@ -171,7 +171,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                                 </div>
 
                                 <div className="flex gap-2 items-center justify-between flex-wrap">
-                                    <FocusDialog taskTitle={task.title} />
+                                    <FocusDialog task={task} />
                                     <TaskDetailsDialog taskId={task.id} />
                                     <TaskEditDialog task={task} />
                                     <TaskDeleteButton task={task} />

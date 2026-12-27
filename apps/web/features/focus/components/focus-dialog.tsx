@@ -1,6 +1,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import type { Task } from '@/features/tasks/types/task';
+
 import {
   Dialog,
   DialogContent,
@@ -11,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { FocusTimer } from './focus-timer';
 
-export function FocusDialog({ taskTitle }: { taskTitle: string }) {
+export function FocusDialog({ task }: { task: Task }) {
   return (
     <Dialog>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
@@ -21,10 +23,10 @@ export function FocusDialog({ taskTitle }: { taskTitle: string }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Focus timer</DialogTitle>
-          <DialogDescription>{taskTitle}</DialogDescription>
+          <DialogDescription>{task.title}</DialogDescription>
         </DialogHeader>
 
-        <FocusTimer />
+        <FocusTimer task={task} />
       </DialogContent>
     </Dialog>
   );

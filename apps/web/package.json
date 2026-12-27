@@ -10,7 +10,8 @@
     "build": "pnpm --filter @repo/schemas build && next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
-    "check-types": "next typegen && tsc --noEmit"
+    "check-types": "next typegen && tsc --noEmit",
+    "test": "vitest run features"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -46,6 +47,7 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "7.0.2",
+    "vitest": "^4.1.12",
     "wrangler": "^4.177.0"
   }
 }
