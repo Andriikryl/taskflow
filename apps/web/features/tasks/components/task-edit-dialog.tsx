@@ -1,8 +1,10 @@
-
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useUpdateTask } from '../hooks/use-update-task';
+import { type TaskEditValues, taskEditSchema } from '../schemas/task-schema';
 import type { Task } from '../types/task';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,28 +24,29 @@ type TaskEditDialogProps = {
 
 export function TaskEditDialog({ task }: TaskEditDialogProps) {
   const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState(task.title);
-  const [description, setDescription] = useState(task.description);
-
   const updateTask = useUpdateTask();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<TaskEditValues>({
+    resolver: zodResolver(taskEditSchema),
+    // Форма следит за задачей: значения обновятся вместе с кэшем
+    values: { title: task.title, description: task.description },
+  });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    updateTask.mutate(
-      {
-        id: task.id,
-        projectId: task.projectId,
-        data: { title, description },
-      },
-      {
-        onSuccess: () => setOpen(false),
-      },
-    );
+  function closeDialog() {
+    setOpen(false);
+    reset();
+    updateTask.reset();
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? setOpen(true) : closeDialog())}
+    >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         Edit
       </DialogTrigger>
@@ -51,47 +54,53 @@ export function TaskEditDialog({ task }: TaskEditDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit task</DialogTitle>
-          <DialogDescription>
-            Update task details.
-          </DialogDescription>
+          <DialogDescription>Update task details.</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          noValidate
+          className="space-y-4"
+          onSubmit={handleSubmit((data) =>
+            updateTask.mutate(
+              { id: task.id, projectId: task.projectId, data },
+              { onSuccess: () => setOpen(false) },
+            ),
+          )}
+        >
           <div className="space-y-2">
             <label htmlFor={`title-${task.id}`}>Title</label>
             <Input
               id={`title-${task.id}`}
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              required
+              aria-invalid={Boolean(errors.title)}
+              {...register('title')}
             />
+            {errors.title && (
+              <p className="text-sm text-destructive">{errors.title.message}</p>
+            )}
           </div>
 
           <div className="space-y-2">
             <label htmlFor={`description-${task.id}`}>Description</label>
             <Input
               id={`description-${task.id}`}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              required
+              aria-invalid={Boolean(errors.description)}
+              {...register('description')}
             />
+            {errors.description && (
+              <p className="text-sm text-destructive">
+                {errors.description.message}
+              </p>
+            )}
           </div>
 
           {updateTask.isError && (
-            <p className="text-sm text-destructive">
-              Failed to update task.
-            </p>
+            <p className="text-sm text-destructive">Failed to update task.</p>
           )}
 
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-            >
+            <Button type="button" variant="outline" onClick={closeDialog}>
               Cancel
             </Button>
-
             <Button type="submit" disabled={updateTask.isPending}>
               {updateTask.isPending ? 'Saving...' : 'Save changes'}
             </Button>
