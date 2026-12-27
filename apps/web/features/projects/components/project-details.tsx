@@ -1,11 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useProject } from '../hooks/use-project';
 import { useTasks } from '@/features/tasks/hooks/use-tasks';
 import { TaskCreateDialog } from '@/features/tasks/components/task-create-dialog';
 import { TaskEditDialog } from '@/features/tasks/components/task-edit-dialog';
 import { TaskDeleteButton } from '@/features/tasks/components/task-delete-button';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { TaskFiltersBar } from '@/features/tasks/components/task-filters';
 import { TaskDetailsDialog } from '@/features/tasks/components/task-details-dialog';
 import type { TaskFilters } from '@/features/tasks/api/tasks-api';
@@ -26,6 +27,12 @@ type ProjectDetailsProps = {
 };
 
 export function ProjectDetails({ projectId }: ProjectDetailsProps) {
+    // false на сервере и при гидрации, true после неё
+    const isClient = useSyncExternalStore(
+        () => () => {},
+        () => true,
+        () => false,
+    );
     const [page, setPage] = useState(1);
     const [filters, setFilters] = useState<TaskFilters>({});
 
@@ -78,7 +85,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
             <header>
                 <Button>
                     <span className="mr-2">←</span>
-                    <a href="/">Go Back</a>
+                    <Link href="/">Go Back</Link>
                 </Button>
             </header>
             <div className="space-y-1">
@@ -110,7 +117,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                         {isTasksFetching ? 'Refreshing...' : 'Refresh'}
                     </button>
 
-                    {tasksUpdatedAt > 0 && (
+                    {isClient && tasksUpdatedAt > 0 && (
                         <span>
                             Updated at {new Date(tasksUpdatedAt).toLocaleTimeString()}
                             {' · '}
