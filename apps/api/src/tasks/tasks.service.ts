@@ -3,12 +3,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import type { Task, TaskPriority, TaskStatus } from './task.types.js';
+import { LinksService } from '../links/links.service.js';
 
 @Injectable()
 export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly projectsService: ProjectsService,
+    private readonly linksService: LinksService,
   ) { }
 
   async findAll(
@@ -56,7 +58,10 @@ export class TasksService {
     // Проект должен существовать и принадлежать пользователю
     await this.projectsService.findOne(userId, data.projectId);
 
-    return this.prisma.task.create({ data });
+    const task = await this.prisma.task.create({ data });
+    await this.linksService.sync(userId, { sourceTaskId: task.id }, task.description);
+
+    return task;
   }
 
   async update(
@@ -66,7 +71,14 @@ export class TasksService {
   ) {
     await this.findOne(userId, id);
 
-    return this.prisma.task.update({ where: { id }, data });
+    const task = await this.prisma.task.update({ where: { id }, data });
+
+    // смена статуса или приоритета текст не трогает
+    if (data.description !== undefined) {
+      await this.linksService.sync(userId, { sourceTaskId: id }, task.description);
+    }
+
+    return task;
   }
 
   async remove(userId: string, id: string) {

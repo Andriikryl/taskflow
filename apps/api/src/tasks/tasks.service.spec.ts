@@ -4,6 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { TasksService } from './tasks.service.js';
+import { LinksService } from '../links/links.service.js';
 
 describe('TasksService', () => {
   let service: TasksService;
@@ -28,6 +29,7 @@ describe('TasksService', () => {
         TasksService,
         { provide: PrismaService, useValue: prisma },
         { provide: ProjectsService, useValue: projectsService },
+        { provide: LinksService, useValue: { sync: vi.fn() } },
       ],
     }).compile();
 

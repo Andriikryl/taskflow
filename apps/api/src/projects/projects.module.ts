@@ -2,11 +2,12 @@ import { Module } from '@nestjs/common';
 import { ProjectsController } from './projects.controller.js';
 import { ProjectsService } from './projects.service.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { LinksModule } from '../links/links.module.js';
 
 @Module({
   controllers: [ProjectsController],
   providers: [ProjectsService],
   exports: [ProjectsService],
-  imports: [AuthModule],
+  imports: [AuthModule, LinksModule],
 })
 export class ProjectsModule { }

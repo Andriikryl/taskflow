@@ -8,12 +8,14 @@ import { TaskEditDialog } from '@/features/tasks/components/task-edit-dialog';
 import { TaskDeleteButton } from '@/features/tasks/components/task-delete-button';
 import { useEffect, useSyncExternalStore } from 'react';
 import { TaskFiltersBar } from '@/features/tasks/components/task-filters';
-import { TaskDetailsDialog } from '@/features/tasks/components/task-details-dialog';
+import { TaskDetailsDialog, TaskFromUrlDialog } from '@/features/tasks/components/task-details-dialog';
 import type { TaskFilters } from '@/features/tasks/api/tasks-api';
 import { useQueryStates } from 'nuqs';
 import { FocusDialog } from '@/features/focus/components/focus-dialog';
 import { taskSearchParams } from '@/features/tasks/search-params';
+import { LinkedDescription } from '@/features/links/components/linked-description';
 import { TaskSavingBadge } from '@/features/tasks/components/task-saving-badge';
+
 
 import {
     Card,
@@ -110,7 +112,9 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                         <CardTitle>{project.name}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-muted-foreground">{project.description}</p>
+                        <div className="text-muted-foreground">
+                            <LinkedDescription type="project" id={project.id} text={project.description} showBacklinks />
+                        </div>
                     </CardContent>
                 </Card>
             </div>
@@ -159,11 +163,17 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                         <Card key={task.id}>
                             <CardHeader>
                                 <TaskSavingBadge taskId={task.id} />
-                                <CardTitle>{task.title}</CardTitle>
+                                <CardTitle>
+                                    <Link href={`/tasks/${task.id}`} className="hover:underline">
+                                        {task.title}
+                                    </Link>
+                                </CardTitle>
                             </CardHeader>
 
                             <CardContent className="space-y-3">
-                                <p>{task.description}</p>
+                                <div>
+                                    <LinkedDescription type="task" id={task.id} text={task.description} />
+                                </div>
 
                                 <div className="flex gap-3 items-center justify-between text-sm">
                                     <TaskStatusSelect task={task} />
@@ -204,6 +214,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                     </div>
                 )}
             </section>
+            <TaskFromUrlDialog />
         </main>
     );
 }

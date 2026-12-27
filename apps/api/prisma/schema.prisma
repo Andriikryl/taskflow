@@ -31,26 +31,30 @@ model User {
 }
 
 model Project {
-  id          String @id @default(uuid())
-  name        String
-  description String
-  createdAt DateTime @default(now())
-  tasks       Task[]
-  ownerId     String?
-  owner       User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  id            String   @id @default(uuid())
+  name          String
+  description   String
+  createdAt     DateTime @default(now())
+  tasks         Task[]
+  ownerId       String?
+  owner         User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  outgoingLinks Link[]   @relation("ProjectOutgoing")
+  incomingLinks Link[]   @relation("ProjectIncoming")
 
   @@index([ownerId])
 }
 
 model Task {
-  id          String       @id @default(uuid())
-  title       String
-  createdAt DateTime @default(now())
-  description String
-  status      TaskStatus   @default(todo)
-  priority    TaskPriority @default(medium)
-  projectId   String
-  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id            String       @id @default(uuid())
+  title         String
+  createdAt     DateTime     @default(now())
+  description   String
+  status        TaskStatus   @default(todo)
+  priority      TaskPriority @default(medium)
+  projectId     String
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  outgoingLinks Link[]       @relation("TaskOutgoing")
+  incomingLinks Link[]       @relation("TaskIncoming")
 
   @@index([projectId])
 }
@@ -63,4 +67,26 @@ model Session {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+model Link {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  // откуда ссылка: проект или задача
+  sourceProjectId String?
+  sourceProject   Project? @relation("ProjectOutgoing", fields: [sourceProjectId], references: [id], onDelete: Cascade)
+  sourceTaskId    String?
+  sourceTask      Task?    @relation("TaskOutgoing", fields: [sourceTaskId], references: [id], onDelete: Cascade)
+
+  // куда ссылка: проект или задача
+  targetProjectId String?
+  targetProject   Project? @relation("ProjectIncoming", fields: [targetProjectId], references: [id], onDelete: Cascade)
+  targetTaskId    String?
+  targetTask      Task?    @relation("TaskIncoming", fields: [targetTaskId], references: [id], onDelete: Cascade)
+
+  @@index([sourceProjectId])
+  @@index([sourceTaskId])
+  @@index([targetProjectId])
+  @@index([targetTaskId])
 }
