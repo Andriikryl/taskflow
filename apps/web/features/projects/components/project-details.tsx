@@ -11,6 +11,7 @@ import { TaskFiltersBar } from '@/features/tasks/components/task-filters';
 import { TaskDetailsDialog } from '@/features/tasks/components/task-details-dialog';
 import type { TaskFilters } from '@/features/tasks/api/tasks-api';
 import { useQueryStates } from 'nuqs';
+import { FocusDialog } from '@/features/focus/components/focus-dialog';
 import { taskSearchParams } from '@/features/tasks/search-params';
 import { TaskSavingBadge } from '@/features/tasks/components/task-saving-badge';
 
@@ -170,6 +171,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                                 </div>
 
                                 <div className="flex gap-2 items-center justify-between flex-wrap">
+                                    <FocusDialog taskTitle={task.title} />
                                     <TaskDetailsDialog taskId={task.id} />
                                     <TaskEditDialog task={task} />
                                     <TaskDeleteButton task={task} />
