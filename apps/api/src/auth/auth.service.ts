@@ -44,6 +44,10 @@ export class AuthService {
             throw new UnauthorizedException('Invalid email or password');
         }
 
+        await this.prisma.session.deleteMany({
+            where: { expiresAt: { lt: new Date() } },
+        });
+
         const token = randomBytes(32).toString('base64url');
 
         await this.prisma.session.create({
