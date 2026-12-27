@@ -61,6 +61,8 @@ export function useDeleteTask() {
     },
 
     onSettled: (_data, _error, variables) => {
+      queryClient.invalidateQueries({ queryKey: tasksKeys.counts() });
+
       queryClient.invalidateQueries({
         queryKey: tasksKeys.projectLists(variables.projectId),
       });

@@ -10,6 +10,10 @@ export const tasksKeys = {
   projectLists: (projectId: string) =>
     [...tasksKeys.lists(), { projectId }] as const,
 
+  counts: () => [...tasksKeys.all, 'count'] as const,
+
+  count: (projectId: string) => [...tasksKeys.counts(), projectId] as const,
+
   details: () => [...tasksKeys.all, 'detail'] as const,
 
   detail: (id: string) =>

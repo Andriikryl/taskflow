@@ -85,6 +85,8 @@ export function useCreateTask() {
     },
 
     onSettled: (_, __, variables) => {
+      queryClient.invalidateQueries({ queryKey: tasksKeys.counts() });
+
       queryClient.invalidateQueries({
         queryKey: tasksKeys.list(variables.projectId),
       });

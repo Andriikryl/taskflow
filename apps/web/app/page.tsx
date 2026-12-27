@@ -2,8 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardHeader } from '@/components/layout/dashboard-header';
 import { Sidebar } from '@/components/layout/sidebar';
 import { ProjectsSection } from '@/features/projects/components/projects-section';
-import { QueryKeyLab } from '@/features/projects/components/query-key-lab';
-import { DuplicateQueryTest } from '@/features/projects/components/duplicate-query-test';
+import { TaskSummary } from '@/features/tasks/components/task-summary';
 
 export default function Home() {
   return (
@@ -34,6 +33,7 @@ export default function Home() {
                 <p className="text-3xl font-semibold">TaskFlow</p>
               </CardContent>
             </Card>
+            <TaskSummary />
           </section>
 
           <ProjectsSection />

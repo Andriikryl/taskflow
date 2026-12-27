@@ -9,6 +9,8 @@ export const projectsKeys = {
   infiniteList: (search = '') =>
     [...projectsKeys.lists(), 'infinite', { search }] as const,
 
+  summary: () => [...projectsKeys.lists(), 'summary'] as const,
+
   details: () => [...projectsKeys.all, 'detail'] as const,
 
   detail: (id: string) =>
