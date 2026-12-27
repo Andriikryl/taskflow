@@ -10,14 +10,33 @@ import { tasksKeys } from '@/features/tasks/hooks/tasks-keys';
 import { serverFetch } from '@/lib/server-api';
 import type { Project } from '@/types/project';
 
+import { createLoader, type SearchParams } from 'nuqs/server';
+import { taskSearchParams } from '@/features/tasks/search-params';
+
+const loadTaskSearchParams = createLoader(taskSearchParams);
+
 type ProjectPageProps = {
   params: Promise<{
     projectId: string;
   }>;
+  searchParams: Promise<SearchParams>;
 };
 
-export default async function ProjectPage({ params }: ProjectPageProps) {
+export default async function ProjectPage({ params, searchParams }: ProjectPageProps) {
   const { projectId } = await params;
+  const { page, status, priority } = await loadTaskSearchParams(searchParams);
+  const filters = {
+    status: status ?? undefined,
+    priority: priority ?? undefined,
+  };
+
+  const query = new URLSearchParams({
+    projectId,
+    page: String(page),
+    limit: '5',
+  });
+  if (status) query.set('status', status);
+  if (priority) query.set('priority', priority);
   const queryClient = new QueryClient();
 
   // Ошибки предзагрузки не критичны: браузер запросит данные сам
@@ -27,16 +46,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         queryKey: projectsKeys.detail(projectId),
         queryFn: () => serverFetch<Project>(`/projects/${projectId}`),
       })
-      .catch(() => {}),
+      .catch(() => { }),
     queryClient
       .query({
-        queryKey: tasksKeys.list(projectId),
-        queryFn: () =>
-          serverFetch<PaginatedTasks>(
-            `/tasks?projectId=${projectId}&page=1&limit=5`,
-          ),
+        queryKey: tasksKeys.list(projectId, page, filters),
+        queryFn: () => serverFetch<PaginatedTasks>(`/tasks?${query}`),
       })
-      .catch(() => {}),
+      .catch(() => { }),
   ]);
 
   return (

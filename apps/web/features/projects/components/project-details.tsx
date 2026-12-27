@@ -6,10 +6,12 @@ import { useTasks } from '@/features/tasks/hooks/use-tasks';
 import { TaskCreateDialog } from '@/features/tasks/components/task-create-dialog';
 import { TaskEditDialog } from '@/features/tasks/components/task-edit-dialog';
 import { TaskDeleteButton } from '@/features/tasks/components/task-delete-button';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { TaskFiltersBar } from '@/features/tasks/components/task-filters';
 import { TaskDetailsDialog } from '@/features/tasks/components/task-details-dialog';
 import type { TaskFilters } from '@/features/tasks/api/tasks-api';
+import { useQueryStates } from 'nuqs';
+import { taskSearchParams } from '@/features/tasks/search-params';
 import { TaskSavingBadge } from '@/features/tasks/components/task-saving-badge';
 
 import {
@@ -29,18 +31,28 @@ type ProjectDetailsProps = {
 export function ProjectDetails({ projectId }: ProjectDetailsProps) {
     // false на сервере и при гидрации, true после неё
     const isClient = useSyncExternalStore(
-        () => () => {},
+        () => () => { },
         () => true,
         () => false,
     );
-    const [page, setPage] = useState(1);
-    const [filters, setFilters] = useState<TaskFilters>({});
+    // состояние списка живёт в адресе: ?page=2&status=done
+    const [{ page, status, priority }, setParams] = useQueryStates(
+        taskSearchParams,
+        { history: 'push' },
+    );
+    const filters: TaskFilters = {
+        status: status ?? undefined,
+        priority: priority ?? undefined,
+    };
 
     function handleFiltersChange(next: TaskFilters) {
-        setFilters(next);
-        setPage(1);
+        // null убирает параметр из адреса
+        setParams({
+            status: next.status ?? null,
+            priority: next.priority ?? null,
+            page: null,
+        });
     }
-
     const {
         data: project,
         isPending: isProjectPending,
@@ -67,9 +79,12 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
             page > 1 &&
             tasksData.data.length === 0
         ) {
-            setPage((current) => current - 1);
+            setParams(
+                { page: Math.max(1, tasksData.totalPages) },
+                { history: 'replace' },
+            );
         }
-    }, [isPlaceholderData, tasksData, page]);
+    }, [isPlaceholderData, tasksData, page, setParams]);
 
 
     if (isProjectPending) {
@@ -167,7 +182,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
                     <div className="flex items-center justify-center gap-4">
                         <button
                             disabled={page === 1 || isPlaceholderData}
-                            onClick={() => setPage((current) => current - 1)}
+                            onClick={() => setParams({ page: page - 1 })}
                             className="rounded border px-3 py-2 disabled:opacity-50"
                         >
                             Previous
@@ -179,7 +194,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
 
                         <button
                             disabled={page === totalPages || isPlaceholderData}
-                            onClick={() => setPage((current) => current + 1)}
+                            onClick={() => setParams({ page: page + 1 })}
                             className="rounded border px-3 py-2 disabled:opacity-50"
                         >
                             Next
