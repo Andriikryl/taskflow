@@ -1,8 +1,10 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Public } from '../auth/public.decorator.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SkipServiceKey } from '../service-auth/skip-service-key.decorator.js';
 
 @Public()
+@SkipServiceKey()
 @Controller('health')
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}

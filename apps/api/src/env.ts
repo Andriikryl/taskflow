@@ -6,6 +6,16 @@ export function assertEnv(env: NodeJS.ProcessEnv = process.env) {
     required.push('WEB_ORIGIN');
   }
 
+  const mode = env.SERVICE_AUTH_MODE || 'off';
+
+  if (!['off', 'shadow', 'enforce'].includes(mode)) {
+    throw new Error(`Unknown SERVICE_AUTH_MODE: ${mode}`);
+  }
+
+  if (mode !== 'off') {
+    required.push('SERVICE_KEY');
+  }
+
   const missing = required.filter((name) => !env[name]);
 
   if (missing.length > 0) {
