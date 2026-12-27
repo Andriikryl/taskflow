@@ -40,20 +40,20 @@ describe('Service key (e2e)', () => {
     await request(app.getHttpServer()).get('/').expect(200);
   });
 
-  it.each([undefined, 'wrong'])('rejects key %s when enforced', async (key) => {
+  it.each([undefined, 'wrong'])('rejects token %s', async (token) => {
     useMode('enforce');
     const call = request(app.getHttpServer()).get('/');
 
-    await (key ? call.set('x-service-key', key) : call).expect(401);
+    await (token ? call.set('x-service-token', token) : call).expect(401);
   });
 
-  it('accepts the right key', async () => {
+  it('no longer accepts the key itself', async () => {
     useMode('enforce');
 
     await request(app.getHttpServer())
       .get('/')
       .set('x-service-key', 'test-key')
-      .expect(200);
+      .expect(401);
   });
 
   it('accepts a signed token', async () => {
