@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { sign } from './../src/service-auth/service-token.js';
 
 describe('Service key (e2e)', () => {
   let app: INestApplication<App>;
@@ -52,6 +53,16 @@ describe('Service key (e2e)', () => {
     await request(app.getHttpServer())
       .get('/')
       .set('x-service-key', 'test-key')
+      .expect(200);
+  });
+
+  it('accepts a signed token', async () => {
+    useMode('enforce');
+    const expiresAt = Math.floor(Date.now() / 1000) + 60;
+
+    await request(app.getHttpServer())
+      .get('/')
+      .set('x-service-token', `${expiresAt}.${sign('test-key', expiresAt)}`)
       .expect(200);
   });
 

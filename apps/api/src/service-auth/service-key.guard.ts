@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import {
   CanActivate,
   ExecutionContext,
@@ -8,9 +7,8 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
+import { safeEqual, verifyServiceToken } from './service-token.js';
 import { SKIP_SERVICE_KEY } from './skip-service-key.decorator.js';
-
-const digest = (value: string) => createHash('sha256').update(value).digest();
 
 @Injectable()
 export class ServiceKeyGuard implements CanActivate {
@@ -31,21 +29,26 @@ export class ServiceKeyGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<Request>();
-    const given = request.headers['x-service-key'];
-    const expected = process.env.SERVICE_KEY;
+    const token = request.headers['x-service-token'];
+    const key = request.headers['x-service-key'];
+    // второй ключ нужен только во время замены
+    const keys = [
+      process.env.SERVICE_KEY,
+      process.env.SERVICE_KEY_PREVIOUS,
+    ].filter((value): value is string => Boolean(value));
 
-    // сравниваем хеши: одинаковая длина и постоянное время
-    const valid =
-      typeof given === 'string' &&
-      Boolean(expected) &&
-      timingSafeEqual(digest(given), digest(expected!));
+    if (typeof token === 'string' && verifyServiceToken(token, keys)) {
+      return true;
+    }
 
-    if (valid) {
+    // переходный период: web ещё шлёт постоянный ключ
+    if (typeof key === 'string' && keys.some((k) => safeEqual(key, k))) {
+      this.logger.log(`legacy service key: ${request.method} ${request.path}`);
       return true;
     }
 
     this.logger.warn(
-      `service key ${given ? 'invalid' : 'missing'}: ${request.method} ${request.path}`,
+      `service auth ${token || key ? 'invalid' : 'missing'}: ${request.method} ${request.path}`,
     );
 
     if (mode === 'shadow') {
