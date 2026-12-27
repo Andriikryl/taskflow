@@ -1,46 +1,70 @@
 'use client';
 
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLogin } from '../hooks/use-login';
+import {
+  type AuthFormValues,
+  loginSchema,
+  registerSchema,
+} from '../schemas/auth-schema';
 
 export function AuthForm() {
   const [isNew, setIsNew] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const loginMutation = useLogin();
+  const {
+    register,
+    handleSubmit,
+    clearErrors,
+    formState: { errors },
+  } = useForm<AuthFormValues>({
+    resolver: zodResolver(isNew ? registerSchema : loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <form
+        noValidate
         className="w-full max-w-sm space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          loginMutation.mutate({ email, password, isNew });
-        }}
+        onSubmit={handleSubmit((values) =>
+          loginMutation.mutate({ ...values, isNew }),
+        )}
       >
         <h1 className="text-2xl font-semibold">
           {isNew ? 'Create account' : 'Sign in'}
         </h1>
 
-        <Input
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <Input
-          type="password"
-          placeholder="Password"
-          autoComplete={isNew ? 'new-password' : 'current-password'}
-          required
-          minLength={isNew ? 8 : undefined}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        <div className="space-y-1">
+          <Input
+            type="email"
+            placeholder="Email"
+            autoComplete="email"
+            aria-invalid={Boolean(errors.email)}
+            {...register('email')}
+          />
+          {errors.email && (
+            <p className="text-sm text-destructive">{errors.email.message}</p>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <Input
+            type="password"
+            placeholder="Password"
+            autoComplete={isNew ? 'new-password' : 'current-password'}
+            aria-invalid={Boolean(errors.password)}
+            {...register('password')}
+          />
+          {errors.password && (
+            <p className="text-sm text-destructive">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
 
         {loginMutation.isError && (
           <p className="text-sm text-destructive">
@@ -58,6 +82,7 @@ export function AuthForm() {
           className="w-full"
           onClick={() => {
             setIsNew(!isNew);
+            clearErrors();
             loginMutation.reset();
           }}
         >
