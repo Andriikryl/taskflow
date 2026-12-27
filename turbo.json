@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
+  "globalPassThroughEnv": ["SERVICE_KEY"],
   "ui": "tui",
   "tasks": {
     "build": {
