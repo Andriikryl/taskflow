@@ -4,10 +4,9 @@ import {
     Injectable,
     UnauthorizedException,
 } from '@nestjs/common';
+import type { AuthFormValues } from '@repo/schemas';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { LoginDto } from './dto/login.dto.js';
-import { RegisterDto } from './dto/register.dto.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { hashToken, SESSION_TTL_MS } from './session.js';
 
@@ -15,7 +14,7 @@ import { hashToken, SESSION_TTL_MS } from './session.js';
 export class AuthService {
     constructor(private readonly prisma: PrismaService) { }
 
-    async register(dto: RegisterDto) {
+    async register(dto: AuthFormValues) {
         const passwordHash = await hashPassword(dto.password);
 
         try {
@@ -33,7 +32,7 @@ export class AuthService {
             throw error;
         }
     }
-    async login(dto: LoginDto) {
+    async login(dto: AuthFormValues) {
         const user = await this.prisma.user.findUnique({
             where: { email: dto.email.toLowerCase() },
         });

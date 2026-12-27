@@ -10,17 +10,22 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
+import {
+  createTaskSchema,
+  updateTaskSchema,
+  type CreateTaskInput,
+  type UpdateTaskInput,
+} from '@repo/schemas';
+
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUserId } from '../auth/current-user.decorator.js';
 import { TasksService } from './tasks.service.js';
-import { CreateTaskDto } from './dto/create-task.dto.js';
 import type { TaskPriority, TaskStatus } from './task.types.js';
-import { UpdateTaskDto } from './dto/update-task.dto.js';
 
 @Controller('tasks')
 @UseGuards(AuthGuard)
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
+  constructor(private readonly tasksService: TasksService) { }
 
   @Get()
   findAll(
@@ -47,7 +52,7 @@ export class TasksController {
   }
 
   @Post()
-  create(@CurrentUserId() userId: string, @Body() dto: CreateTaskDto) {
+  create(@CurrentUserId() userId: string, @Body({ schema: createTaskSchema }) dto: CreateTaskInput) {
     return this.tasksService.create(userId, dto);
   }
 
@@ -55,7 +60,7 @@ export class TasksController {
   update(
     @CurrentUserId() userId: string,
     @Param('id') id: string,
-    @Body() dto: UpdateTaskDto,
+    @Body({ schema: updateTaskSchema }) dto: UpdateTaskInput
   ) {
     return this.tasksService.update(userId, id, dto);
   }

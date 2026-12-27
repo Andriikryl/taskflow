@@ -15,10 +15,19 @@ export const taskSchema = z.object({
   priority: z.enum(['low', 'medium', 'high']),
 });
 
+// форма редактирования
 export const taskEditSchema = taskSchema.pick({
   title: true,
   description: true,
 });
 
+// тела запросов API
+export const createTaskSchema = taskSchema.extend({
+  projectId: z.string().min(1),
+});
+export const updateTaskSchema = taskSchema.partial();
+
 export type TaskFormValues = z.infer<typeof taskSchema>;
 export type TaskEditValues = z.infer<typeof taskEditSchema>;
+export type CreateTaskInput = z.infer<typeof createTaskSchema>;
+export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;

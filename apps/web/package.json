@@ -7,7 +7,7 @@
     "dev": "next dev --port 3000",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "build": "next build",
+    "build": "pnpm --filter @repo/schemas build && next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
     "check-types": "next typegen && tsc --noEmit"
@@ -17,6 +17,7 @@
     "@hookform/resolvers": "^7.0.29",
     "@opennextjs/cloudflare": "1.21.2",
     "@phosphor-icons/react": "^2.1.10",
+    "@repo/schemas": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-query-devtools": "^5.108.9",

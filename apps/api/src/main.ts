@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { ValidationPipe } from '@nestjs/common';
+import { StandardSchemaValidationPipe, ValidationPipe } from '@nestjs/common';
+
 import 'dotenv/config';
 
 async function bootstrap() {
@@ -12,6 +13,7 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
       transform: true,
     }),
+    new StandardSchemaValidationPipe(),
   );
   app.enableCors({
     origin: process.env.WEB_ORIGIN ?? 'http://localhost:3000',

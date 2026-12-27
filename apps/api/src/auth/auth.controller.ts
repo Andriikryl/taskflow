@@ -12,8 +12,6 @@ import type { Request, Response } from 'express';
 import { AuthGuard, type AuthRequest } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { LoginThrottlerGuard } from './login-throttler.guard.js';
-import { LoginDto } from './dto/login.dto.js';
-import { RegisterDto } from './dto/register.dto.js';
 import {
   cookieOptions,
   readSessionToken,
@@ -21,12 +19,18 @@ import {
   SESSION_TTL_MS,
 } from './session.js';
 
+import {
+  loginSchema,
+  registerSchema,
+  type AuthFormValues,
+} from '@repo/schemas';
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) { }
 
   @Post('register')
-  register(@Body() dto: RegisterDto) {
+  register(@Body({ schema: registerSchema }) dto: AuthFormValues) {
     return this.authService.register(dto);
   }
 
@@ -34,7 +38,7 @@ export class AuthController {
   @UseGuards(LoginThrottlerGuard)
   @HttpCode(200)
   async login(
-    @Body() dto: LoginDto,
+    @Body({ schema: loginSchema }) dto: AuthFormValues,
     @Res({ passthrough: true }) response: Response,
   ) {
     const { token, user } = await this.authService.login(dto);

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useUpdateTask } from '../hooks/use-update-task';
-import { type TaskEditValues, taskEditSchema } from '../schemas/task-schema';
+import { type TaskEditValues, taskEditSchema } from '@repo/schemas';
 import type { Task } from '../types/task';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

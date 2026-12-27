@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { TaskFormValues } from '../schemas/task-schema';
+import type { TaskFormValues } from '@repo/schemas';
 
 type TaskFormSelectProps = {
   control: Control<TaskFormValues>;

@@ -10,7 +10,7 @@ import {
   type AuthFormValues,
   loginSchema,
   registerSchema,
-} from '../schemas/auth-schema';
+} from '@repo/schemas';
 
 export function AuthForm() {
   const [isNew, setIsNew] = useState(false);

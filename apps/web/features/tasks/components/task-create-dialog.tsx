@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useCreateTask } from '../hooks/use-create-task';
-import { type TaskFormValues, taskSchema } from '../schemas/task-schema';
+import { type TaskFormValues, taskSchema } from '@repo/schemas';
 import { TaskFormSelect } from './task-form-select';
 
 import { Button } from '@/components/ui/button';
