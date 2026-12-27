@@ -9,7 +9,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { AuthGuard, type AuthRequest } from './auth.guard.js';
+import type { AuthRequest } from './auth.guard.js';
+import { Public } from './public.decorator.js';
 import { AuthService } from './auth.service.js';
 import { LoginThrottlerGuard } from './login-throttler.guard.js';
 import {
@@ -29,11 +30,13 @@ import {
 export class AuthController {
   constructor(private readonly authService: AuthService) { }
 
+  @Public()
   @Post('register')
   register(@Body({ schema: registerSchema }) dto: AuthFormValues) {
     return this.authService.register(dto);
   }
 
+  @Public()
   @Post('login')
   @UseGuards(LoginThrottlerGuard)
   @HttpCode(200)
@@ -51,6 +54,7 @@ export class AuthController {
     return user;
   }
 
+  @Public()
   @Post('logout')
   @HttpCode(204)
   async logout(
@@ -67,7 +71,6 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(AuthGuard)
   me(@Req() request: AuthRequest) {
     return request.user;
   }

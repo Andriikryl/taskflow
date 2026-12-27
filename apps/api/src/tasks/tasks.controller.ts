@@ -17,13 +17,11 @@ import {
   type UpdateTaskInput,
 } from '@repo/schemas';
 
-import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUserId } from '../auth/current-user.decorator.js';
 import { TasksService } from './tasks.service.js';
 import type { TaskPriority, TaskStatus } from './task.types.js';
 
 @Controller('tasks')
-@UseGuards(AuthGuard)
 export class TasksController {
   constructor(private readonly tasksService: TasksService) { }
 
